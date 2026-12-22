@@ -1,0 +1,44 @@
+<%
+  const _site = (typeof siteSettings !== 'undefined' && siteSettings) ? siteSettings : {};
+  const _footer = _site.footer || {};
+  const _developedBy = _footer.developedBy || 'KMCT CEETM NSS UNIT 713';
+%>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4><%= _site.schoolName || 'GVHSS Koyilandy' %></h4>
+        <p class="text-sm" style="margin: 0; max-width: 380px; color: #cbd5e1;">
+          <%= _footer.tagline || 'Government Vocational Higher Secondary School, Koyilandy — nurturing academic excellence, vocational readiness, and community values in Kozhikode, Kerala.' %>
+        </p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul class="footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/events">Events &amp; Notices</a></li>
+          <li><a href="/about#contact">Contact Us</a></li>
+          <li><a href="/login">Portal Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Portals</h4>
+        <ul class="footer-links">
+          <li><a href="/admin/dashboard">Admin Portal</a></li>
+          <li><a href="/faculty/dashboard">Faculty Portal</a></li>
+          <li><a href="/student/dashboard">Student Portal</a></li>
+          <li><a href="/forgot-password">Forgot Password</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <%= new Date().getFullYear() %> <%= _site.schoolName || 'GVHSS Koyilandy' %>. All rights reserved.</span>
+      <span><%= _footer.location || 'Koyilandy, Kozhikode District, Kerala' %></span>
+    </div>
+    <div class="footer-credit">
+      <div>Developed by <strong><%= _developedBy %></strong>.</div>
+      <div style="margin-top:0.2rem; color:#94a3b8; font-size:0.8rem;">year - 2026-27</div>
+    </div>
+  </div>
+</footer>

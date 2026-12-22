@@ -1,0 +1,180 @@
+(function () {
+  // Mobile navbar toggle
+  const navToggle = document.querySelector('[data-nav-toggle]');
+  const navLinks = document.querySelector('[data-nav-links]');
+  if (navToggle && navLinks) {
+    navToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+  }
+
+  // Dismissible flash alerts
+  document.querySelectorAll('[data-dismiss="alert"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const alert = btn.closest('.alert');
+      if (alert) alert.remove();
+    });
+  });
+
+  // Loop-free Back button stack using sessionStorage.
+  // Steps cleanly back through visited pages and ends on the Home main page (/).
+  (function initBackNavigation() {
+    const STACK_KEY = 'gvhss_nav_stack';
+    const GOING_BACK_KEY = 'gvhss_going_back';
+    const MAX_STACK = 30;
+    const currentUrl = window.location.pathname + window.location.search;
+    const isGoingBack = sessionStorage.getItem(GOING_BACK_KEY) === '1';
+    sessionStorage.removeItem(GOING_BACK_KEY);
+
+    function readStack() {
+      try {
+        const parsed = JSON.parse(sessionStorage.getItem(STACK_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function writeStack(arr) {
+      try {
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(arr.slice(-MAX_STACK)));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    let stack = readStack();
+
+    if (window.location.pathname === '/') {
+      stack = ['/'];
+    } else if (isGoingBack) {
+      // Ensure current page is the top of the stack after popping back
+      const idx = stack.lastIndexOf(currentUrl);
+      if (idx !== -1) {
+        stack = stack.slice(0, idx + 1);
+      } else {
+        stack.push(currentUrl);
+      }
+    } else if (!window.location.pathname.endsWith('/logout')) {
+      if (stack.length === 0) {
+        stack.push('/');
+      }
+      // Remove any earlier occurrence so revisiting never creates back-button loops
+      stack = stack.filter((url) => url !== currentUrl);
+      stack.push(currentUrl);
+    }
+
+    writeStack(stack);
+
+    document.querySelectorAll('[data-go-back]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const currentStack = readStack();
+        // Pop current page if it is at the top
+        if (currentStack.length > 0 && currentStack[currentStack.length - 1] === currentUrl) {
+          currentStack.pop();
+        }
+        // Pick the previous unique page, or fall back cleanly to '/'
+        const target = currentStack.length > 0 ? currentStack[currentStack.length - 1] : '/';
+        writeStack(currentStack);
+        sessionStorage.setItem(GOING_BACK_KEY, '1');
+        window.location.href = target;
+      });
+    });
+  })();
+
+  // Delete / destructive action confirmation
+  document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      const message = form.getAttribute('data-confirm') || 'Are you sure?';
+      if (!window.confirm(message)) {
+        e.preventDefault();
+      }
+    });
+  });
+
+  // Home page hero carousel
+  const carousel = document.querySelector('[data-carousel]');
+  if (carousel) {
+    const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+    const dots = Array.from(carousel.querySelectorAll('.carousel-dot'));
+    const prevBtn = carousel.querySelector('.carousel-prev');
+    const nextBtn = carousel.querySelector('.carousel-next');
+    let current = 0;
+    let timer = null;
+
+    function goTo(index) {
+      if (slides.length === 0) return;
+      slides[current].classList.remove('active');
+      if (dots[current]) dots[current].classList.remove('active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      if (dots[current]) dots[current].classList.add('active');
+    }
+
+    function startAuto() {
+      if (slides.length <= 1) return;
+      stopAuto();
+      timer = window.setInterval(() => goTo(current + 1), 5500);
+    }
+
+    function stopAuto() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => { goTo(current - 1); startAuto(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { goTo(current + 1); startAuto(); });
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => { goTo(idx); startAuto(); });
+    });
+
+    carousel.addEventListener('mouseenter', stopAuto);
+    carousel.addEventListener('mouseleave', startAuto);
+    startAuto();
+  }
+
+  // Change request form: preview current value dynamically
+  const fieldSelect = document.querySelector('[data-request-field]');
+  const currentValueBox = document.querySelector('[data-current-value]');
+  if (fieldSelect && currentValueBox) {
+    let map = {};
+    try {
+      map = JSON.parse(fieldSelect.getAttribute('data-current-map') || '{}');
+    } catch (err) {
+      map = {};
+    }
+    const updateCurrent = () => {
+      const key = fieldSelect.value;
+      currentValueBox.value = key ? (map[key] || '(Not set)') : '';
+    };
+    fieldSelect.addEventListener('change', updateCurrent);
+    updateCurrent();
+  }
+
+  // Attendance bulk actions (mark all present/absent)
+  document.querySelectorAll('[data-mark-all]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const status = btn.getAttribute('data-mark-all');
+      document.querySelectorAll(`input[type="radio"][value="${status}"]`).forEach((radio) => {
+        radio.checked = true;
+      });
+    });
+  });
+
+  // Timetable period auto-fill start/end times
+  const periodSelect = document.querySelector('[data-period-select]');
+  const startInput = document.querySelector('[data-period-start]');
+  const endInput = document.querySelector('[data-period-end]');
+  if (periodSelect && startInput && endInput) {
+    periodSelect.addEventListener('change', () => {
+      const opt = periodSelect.options[periodSelect.selectedIndex];
+      if (!opt) return;
+      const start = opt.getAttribute('data-start');
+      const end = opt.getAttribute('data-end');
+      if (start) startInput.value = start;
+      if (end) endInput.value = end;
+    });
+  }
+})();

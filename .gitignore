@@ -1,0 +1,10 @@
+node_modules/
+.env
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/events/.gitkeep
+!public/uploads/slides/.gitkeep
+!public/uploads/photos/.gitkeep
+!public/uploads/site/.gitkeep
+*.log
+.DS_Store

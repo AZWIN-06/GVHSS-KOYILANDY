@@ -1,0 +1,15 @@
+<div class="auth-wrap">
+  <div class="card" style="max-width: 640px; width: 100%; text-align: center;">
+    <div class="card-body" style="padding: 2.75rem 2rem;">
+      <div style="font-size: 3.5rem; font-weight: 800; color: var(--danger); line-height: 1;">500</div>
+      <h1 class="mt-1"><%= title || 'Server Error' %></h1>
+      <p class="text-muted"><%= message || 'An unexpected error occurred. Please try again.' %></p>
+      <% if (typeof stack !== 'undefined' && stack) { %>
+        <pre style="text-align: left; background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; margin-top: 1.25rem;"><%= stack %></pre>
+      <% } %>
+      <div class="btn-group mt-3" style="justify-content: center;">
+        <a href="<%= currentUser ? dashboardPath : '/' %>" class="btn btn-primary">Return Home</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1 class="font-serif"><%= event.title %></h1>
+      <p>&#128197; <%= helpers.formatDateTime(event.dateTime) %> &nbsp;&bull;&nbsp; &#128205; <%= event.venue %></p>
+    </div>
+    <a href="/events" class="btn btn-outline btn-sm">&larr; All Events</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <article class="card">
+    <% if (event.image) { %>
+      <img src="<%= event.image %>" alt="<%= event.title %>" style="width:100%; max-height:420px; object-fit:cover;">
+    <% } %>
+    <div class="card-body">
+      <div class="detail-grid mb-3">
+        <div class="detail-item">
+          <dt>Date &amp; Time</dt>
+          <dd><%= helpers.formatDateTime(event.dateTime) %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Venue</dt>
+          <dd><%= event.venue %></dd>
+        </div>
+      </div>
+
+      <h3>About this Event</h3>
+      <p style="white-space: pre-line;"><%= event.description %></p>
+
+      <% if (event.otherDetails) { %>
+        <div class="mt-3" style="padding: 1rem; background: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+          <h4 class="mb-1">Additional Details</h4>
+          <p class="text-sm mb-0" style="white-space: pre-line;"><%= event.otherDetails %></p>
+        </div>
+      <% } %>
+    </div>
+  </article>
+</div>

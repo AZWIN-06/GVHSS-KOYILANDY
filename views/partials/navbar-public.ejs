@@ -1,0 +1,21 @@
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="/" class="brand">
+      <span class="brand-crest">GV</span>
+      <span class="brand-text">
+        <span class="brand-name"><%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.schoolName) ? siteSettings.schoolName : 'GVHSS Koyilandy' %></span>
+        <span class="brand-sub"><%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.schoolSubtitle) ? siteSettings.schoolSubtitle : 'Govt. Vocational Higher Secondary School' %></span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">&#9776;</button>
+
+    <ul class="nav-links" data-nav-links>
+      <li><a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
+      <li><a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">About Us</a></li>
+      <li><a href="/events" class="<%= currentPath.startsWith('/events') ? 'active' : '' %>">Events</a></li>
+      <li><a href="/about#contact" class="<%= currentPath === '/contact' ? 'active' : '' %>">Contact Us</a></li>
+      <li><a href="/login" class="nav-cta">Portal Login</a></li>
+    </ul>
+  </div>
+</header>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('../partials/header') %>
+</head>
+<body>
+  <% if (currentUser && currentUser.role === 'admin') { %>
+    <%- include('../partials/navbar-admin') %>
+  <% } else if (currentUser && currentUser.role === 'faculty') { %>
+    <%- include('../partials/navbar-faculty') %>
+  <% } else if (currentUser && currentUser.role === 'student') { %>
+    <%- include('../partials/navbar-student') %>
+  <% } else { %>
+    <%- include('../partials/navbar-public') %>
+  <% } %>
+
+  <main class="page-main">
+    <% if (currentPath && currentPath !== '/') { %>
+      <div class="container back-bar">
+        <button type="button" class="btn-back" data-go-back data-home-path="<%= currentUser ? dashboardPath : '/' %>">
+          <span aria-hidden="true">&larr;</span> Back
+        </button>
+      </div>
+    <% } %>
+    <div class="container">
+      <%- include('../partials/flash') %>
+    </div>
+    <%- body %>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/main.js"></script>
+</body>
+</html>

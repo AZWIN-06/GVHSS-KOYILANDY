@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1><%= mode === 'edit' ? `Edit Student: ${student.name}` : 'Add New Student' %></h1>
+      <p><%= mode === 'create' ? 'A student login account will be created automatically and a set-password link will be emailed.' : 'Update student profile details below.' %></p>
+    </div>
+    <a href="/admin/students" class="btn btn-outline btn-sm">&larr; Back to Students</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error">
+      <ul>
+        <% errors.forEach((e) => { %><li><%= e.msg %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <form
+        action="<%= mode === 'edit' ? `/admin/students/${student._id}` : '/admin/students' %>"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="admissionNo">Admission No <span class="req">*</span></label>
+            <input type="text" id="admissionNo" name="admissionNo" value="<%= student.admissionNo || '' %>" required placeholder="e.g. GV2026-001">
+          </div>
+
+          <div class="form-group">
+            <label for="name">Full Name <span class="req">*</span></label>
+            <input type="text" id="name" name="name" value="<%= student.name || '' %>" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Student Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" value="<%= student.email || '' %>" required>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" value="<%= student.phone || '' %>">
+          </div>
+
+          <div class="form-group">
+            <label for="class">Class</label>
+            <select id="class" name="class">
+              <option value="">— Unassigned —</option>
+              <% const selectedClass = student.class ? String(student.class._id || student.class) : ''; %>
+              <% classes.forEach((c) => { %>
+                <option value="<%= c._id %>" <%= selectedClass === String(c._id) ? 'selected' : '' %>>
+                  <%= c.standard %> - <%= c.division %> (<%= c.academicYear %>)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="DOB">Date of Birth</label>
+            <input type="date" id="DOB" name="DOB" value="<%= helpers.toInputDate(student.DOB) %>">
+          </div>
+
+          <div class="form-group">
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup" name="bloodGroup">
+              <option value="">— Select —</option>
+              <% bloodGroups.forEach((bg) => { %>
+                <option value="<%= bg %>" <%= student.bloodGroup === bg ? 'selected' : '' %>><%= bg %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="parentName">Parent / Guardian Name</label>
+            <input type="text" id="parentName" name="parentName" value="<%= student.parentName || '' %>">
+          </div>
+
+          <div class="form-group">
+            <label for="parentPhone">Parent Phone</label>
+            <input type="tel" id="parentPhone" name="parentPhone" value="<%= student.parentPhone || '' %>">
+          </div>
+
+          <div class="form-group">
+            <label for="parentEmail">Parent Email</label>
+            <input type="email" id="parentEmail" name="parentEmail" value="<%= student.parentEmail || '' %>">
+          </div>
+
+          <div class="form-group full">
+            <label for="identificationMark">Identification Mark</label>
+            <input type="text" id="identificationMark" name="identificationMark" value="<%= student.identificationMark || '' %>">
+          </div>
+
+          <div class="form-group full">
+            <label for="address">Address</label>
+            <textarea id="address" name="address"><%= student.address || '' %></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="photo">Photo (optional, JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+            <input type="file" id="photo" name="photo" accept="image/*">
+            <% if (mode === 'edit' && student.photo) { %>
+              <div class="mt-1" style="display:flex; align-items:center; gap:0.75rem;">
+                <img src="<%= student.photo %>" alt="Current photo" class="avatar avatar-sm">
+                <span class="text-sm text-muted">Current photo (upload a new one to replace)</span>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="btn-group mt-3">
+          <button type="submit" class="btn btn-primary"><%= mode === 'edit' ? 'Save Changes' : 'Create Student & Send Invite' %></button>
+          <a href="/admin/students" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <% if (mode === 'edit' && typeof userAccount !== 'undefined' && userAccount) { %>
+    <div class="card">
+      <div class="card-header">
+        <h3>Portal Login Account</h3>
+        <span class="badge <%= userAccount.passwordHash ? 'badge-success' : 'badge-warning' %>">
+          <%= userAccount.passwordHash ? 'Password Set' : 'Setup Pending' %>
+        </span>
+      </div>
+      <div class="card-body">
+        <p class="text-sm text-muted mt-0">
+          Login email: <strong><%= userAccount.email %></strong>
+          <% if (userAccount.lastLoginAt) { %>
+            &nbsp;&bull;&nbsp; Last login: <%= helpers.formatDateTime(userAccount.lastLoginAt) %>
+          <% } %>
+        </p>
+        <form action="/admin/students/<%= student._id %>/resend-invite" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-outline btn-sm">Send Password Reset / Setup Link</button>
+        </form>
+      </div>
+    </div>
+  <% } %>
+</div>

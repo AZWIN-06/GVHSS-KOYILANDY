@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Change Requests</h1>
+      <p>Review and approve correction requests submitted by students and faculty.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="btn-group mb-2">
+    <a href="/admin/requests?status=pending<%= typeFilter ? '&type=' + typeFilter : '' %>" class="btn btn-sm <%= statusFilter === 'pending' ? 'btn-primary' : 'btn-outline' %>">
+      Pending (<%= counts.pending %>)
+    </a>
+    <a href="/admin/requests?status=approved<%= typeFilter ? '&type=' + typeFilter : '' %>" class="btn btn-sm <%= statusFilter === 'approved' ? 'btn-primary' : 'btn-outline' %>">
+      Approved (<%= counts.approved %>)
+    </a>
+    <a href="/admin/requests?status=rejected<%= typeFilter ? '&type=' + typeFilter : '' %>" class="btn btn-sm <%= statusFilter === 'rejected' ? 'btn-primary' : 'btn-outline' %>">
+      Rejected (<%= counts.rejected %>)
+    </a>
+    <a href="/admin/requests?status=all<%= typeFilter ? '&type=' + typeFilter : '' %>" class="btn btn-sm <%= statusFilter === 'all' ? 'btn-primary' : 'btn-outline' %>">
+      All
+    </a>
+    <span style="flex:1"></span>
+    <a href="/admin/requests?status=<%= statusFilter %>" class="btn btn-sm <%= !typeFilter ? 'btn-gold' : 'btn-outline' %>">All Roles</a>
+    <a href="/admin/requests?status=<%= statusFilter %>&type=Student" class="btn btn-sm <%= typeFilter === 'Student' ? 'btn-gold' : 'btn-outline' %>">Students</a>
+    <a href="/admin/requests?status=<%= statusFilter %>&type=Faculty" class="btn btn-sm <%= typeFilter === 'Faculty' ? 'btn-gold' : 'btn-outline' %>">Faculty</a>
+  </div>
+
+  <div class="card">
+    <% if (requests && requests.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Requester</th>
+              <th>Field</th>
+              <th>Current &rarr; Requested</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% requests.forEach((r) => { %>
+              <tr>
+                <td>
+                  <strong><%= r.requesterId ? r.requesterId.name : 'Deleted User' %></strong>
+                  <div class="text-sm text-muted"><%= r.requesterType %></div>
+                </td>
+                <td><%= getFieldLabel(r.requesterType, r.field) %></td>
+                <td class="text-sm">
+                  <span class="text-muted"><%= r.currentValue || '(empty)' %></span>
+                  &rarr;
+                  <strong><%= r.requestedValue %></strong>
+                </td>
+                <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
+                <td class="text-sm text-muted"><%= helpers.formatDate(r.createdAt) %></td>
+                <td class="text-right">
+                  <a href="/admin/requests/<%= r._id %>" class="btn btn-sm <%= r.status === 'pending' ? 'btn-primary' : 'btn-outline' %>">
+                    <%= r.status === 'pending' ? 'Review' : 'View' %>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No <%= statusFilter === 'all' ? '' : statusFilter %> requests</h3>
+        <p class="mb-0">Requests submitted by students or faculty will appear here.</p>
+      </div>
+    <% } %>
+  </div>
+</div>

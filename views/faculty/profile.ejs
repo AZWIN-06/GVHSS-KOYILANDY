@@ -1,0 +1,61 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>My Faculty Profile</h1>
+      <p>Spotted an error? Submit a change request for the administration to review.</p>
+    </div>
+    <a href="/faculty/requests/new" class="btn btn-primary btn-sm">Request Correction</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <div class="card">
+    <div class="card-body">
+      <div class="profile-header mb-3" style="padding-bottom:1.25rem; border-bottom:1px solid var(--border);">
+        <% if (faculty.photo) { %>
+          <img src="<%= faculty.photo %>" alt="<%= faculty.name %>" class="avatar">
+        <% } else { %>
+          <span class="avatar"><%= faculty.name.charAt(0).toUpperCase() %></span>
+        <% } %>
+        <div>
+          <h2 class="mb-0"><%= faculty.name %></h2>
+          <p class="text-muted mb-1"><%= faculty.role || 'Faculty Member' %></p>
+          <% if (faculty.classTeacherOf) { %>
+            <span class="badge badge-info">Class Teacher: <%= faculty.classTeacherOf.standard %> - <%= faculty.classTeacherOf.division %> (<%= faculty.classTeacherOf.academicYear %>)</span>
+          <% } %>
+        </div>
+      </div>
+
+      <dl class="detail-grid">
+        <div class="detail-item">
+          <dt>Email</dt>
+          <dd><%= faculty.email %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Phone</dt>
+          <dd><%= faculty.phone || '—' %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Blood Group</dt>
+          <dd><%= faculty.bloodGroup || '—' %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Designation / Role</dt>
+          <dd><%= faculty.role || '—' %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Subjects</dt>
+          <dd><%= faculty.subjects && faculty.subjects.length ? faculty.subjects.join(', ') : '—' %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Qualifications</dt>
+          <dd><%= faculty.qualifications && faculty.qualifications.length ? faculty.qualifications.join(', ') : '—' %></dd>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <dt>Address</dt>
+          <dd style="white-space: pre-line;"><%= faculty.address || '—' %></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</div>

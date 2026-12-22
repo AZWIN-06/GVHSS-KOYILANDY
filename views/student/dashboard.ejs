@@ -1,0 +1,99 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div class="profile-header">
+      <% if (student.photo) { %>
+        <img src="<%= student.photo %>" alt="<%= student.name %>" class="avatar" style="width:62px; height:62px;">
+      <% } else { %>
+        <span class="avatar" style="width:62px; height:62px; font-size:1.35rem;"><%= student.name.charAt(0).toUpperCase() %></span>
+      <% } %>
+      <div>
+        <h1>Welcome, <%= student.name %></h1>
+        <p>Admission No: <strong><%= student.admissionNo %></strong> &bull; Class: <strong><%= student.class ? `${student.class.standard} - ${student.class.division}` : 'Unassigned' %></strong></p>
+      </div>
+    </div>
+    <div class="btn-group">
+      <a href="/student/attendance" class="btn btn-outline btn-sm">My Attendance</a>
+      <a href="/student/requests/new" class="btn btn-gold btn-sm">Request Correction</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid grid-3 mb-3">
+    <div class="stat-card <%= attendanceSummary.percentage >= 75 ? 'success' : attendanceSummary.percentage >= 50 ? 'warning' : 'danger' %>">
+      <span class="stat-label">Attendance Percentage</span>
+      <span class="stat-value"><%= attendanceSummary.total > 0 ? attendanceSummary.percentage + '%' : '—' %></span>
+      <span class="stat-meta"><%= attendanceSummary.attended %> / <%= attendanceSummary.total %> days attended</span>
+    </div>
+    <div class="stat-card info">
+      <span class="stat-label">Class Teacher</span>
+      <span class="stat-value" style="font-size:1.3rem;">
+        <%= student.class && student.class.classTeacher ? student.class.classTeacher.name : 'Unassigned' %>
+      </span>
+      <span class="stat-meta">
+        <%= student.class && student.class.classTeacher ? (student.class.classTeacher.phone || student.class.classTeacher.email) : '—' %>
+      </span>
+    </div>
+    <div class="stat-card warning">
+      <span class="stat-label">Pending Requests</span>
+      <span class="stat-value"><%= pendingRequestsCount %></span>
+      <span class="stat-meta"><a href="/student/requests">View all requests &rarr;</a></span>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h3>Recent Change Requests</h3>
+        <a href="/student/requests" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <% if (recentRequests && recentRequests.length > 0) { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Requested Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentRequests.forEach((r) => { %>
+                <tr>
+                  <td><strong><%= r.field %></strong></td>
+                  <td class="text-sm"><%= r.requestedValue %></td>
+                  <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p class="mb-0">You haven't submitted any change requests yet.</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Upcoming School Events</h3>
+        <a href="/events" class="btn btn-outline btn-sm">All Events</a>
+      </div>
+      <% if (upcomingEvents && upcomingEvents.length > 0) { %>
+        <div class="card-body">
+          <% upcomingEvents.forEach((e, idx) => { %>
+            <div style="<%= idx > 0 ? 'border-top:1px solid var(--border); padding-top:0.75rem; margin-top:0.75rem;' : '' %>">
+              <a href="/events/<%= e._id %>"><strong><%= e.title %></strong></a>
+              <div class="text-sm text-muted"><%= helpers.formatDate(e.dateTime) %> &bull; <%= e.venue %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p class="mb-0">No upcoming events posted.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

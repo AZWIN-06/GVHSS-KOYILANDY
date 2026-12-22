@@ -1,0 +1,82 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>My Attendance</h1>
+      <p><%= student.class ? `Class ${student.class.standard} - ${student.class.division} (${student.class.academicYear})` : 'No class assigned yet' %></p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid grid-4 mb-3">
+    <div class="stat-card <%= summary.percentage >= 75 ? 'success' : summary.percentage >= 50 ? 'warning' : 'danger' %>">
+      <span class="stat-label">Overall %</span>
+      <span class="stat-value"><%= summary.total > 0 ? summary.percentage + '%' : '—' %></span>
+      <div class="progress mt-1">
+        <div class="progress-bar <%= summary.percentage >= 75 ? '' : summary.percentage >= 50 ? 'warn' : 'danger' %>" style="width: <%= summary.percentage %>%;"></div>
+      </div>
+    </div>
+    <div class="stat-card success">
+      <span class="stat-label">Present</span>
+      <span class="stat-value"><%= summary.present %></span>
+      <span class="stat-meta">of <%= summary.total %> day(s)</span>
+    </div>
+    <div class="stat-card danger">
+      <span class="stat-label">Absent</span>
+      <span class="stat-value"><%= summary.absent %></span>
+      <span class="stat-meta">missed session(s)</span>
+    </div>
+    <div class="stat-card warning">
+      <span class="stat-label">Late</span>
+      <span class="stat-value"><%= summary.late %></span>
+      <span class="stat-meta">counted as attended</span>
+    </div>
+  </div>
+
+  <form method="GET" action="/student/attendance" class="filter-bar">
+    <label for="from" style="margin:0;">From:</label>
+    <input type="date" id="from" name="from" value="<%= filters.from %>" style="width:auto;">
+    <label for="to" style="margin:0;">To:</label>
+    <input type="date" id="to" name="to" value="<%= filters.to %>" style="width:auto;">
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    <% if (filters.from || filters.to) { %>
+      <a href="/student/attendance" class="btn btn-outline btn-sm">Reset</a>
+    <% } %>
+  </form>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Attendance Log</h3>
+      <span class="text-sm text-muted"><%= summary.entries.length %> record(s)</span>
+    </div>
+    <% if (summary.entries.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Class</th>
+              <th>Marked By</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% summary.entries.forEach((entry) => { %>
+              <tr>
+                <td><strong><%= helpers.formatDate(entry.date) %></strong></td>
+                <td><span class="badge badge-<%= entry.status %>"><%= entry.status %></span></td>
+                <td><%= entry.class ? `${entry.class.standard} - ${entry.class.division}` : '—' %></td>
+                <td class="text-sm text-muted"><%= entry.markedBy ? entry.markedBy.name : '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No attendance records found</h3>
+        <p class="mb-0">Your daily attendance will appear here once your class teacher starts marking it.</p>
+      </div>
+    <% } %>
+  </div>
+</div>

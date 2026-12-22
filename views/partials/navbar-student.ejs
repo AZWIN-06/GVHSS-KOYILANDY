@@ -1,0 +1,28 @@
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="/student/dashboard" class="brand">
+      <span class="brand-crest">GV</span>
+      <span class="brand-text">
+        <span class="brand-name">GVHSS Koyilandy</span>
+        <span class="brand-sub">Student Portal</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">&#9776;</button>
+
+    <ul class="nav-links" data-nav-links>
+      <li><a href="/student/dashboard" class="<%= currentPath === '/student/dashboard' ? 'active' : '' %>">Dashboard</a></li>
+      <li><a href="/student/profile" class="<%= currentPath === '/student/profile' ? 'active' : '' %>">Profile</a></li>
+      <li><a href="/student/attendance" class="<%= currentPath === '/student/attendance' ? 'active' : '' %>">Attendance</a></li>
+      <li><a href="/student/requests" class="<%= currentPath.startsWith('/student/requests') ? 'active' : '' %>">Requests</a></li>
+      <li><a href="/events">Events</a></li>
+      <li><span class="role-pill">Student</span></li>
+      <li>
+        <form action="/logout" method="POST" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="nav-btn-link">Logout</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</header>

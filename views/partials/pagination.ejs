@@ -1,0 +1,27 @@
+<% if (pagination && pagination.totalPages > 1) { %>
+  <%
+    const buildQuery = (pageNum) => {
+      const params = new URLSearchParams();
+      if (typeof queryExtra === 'object' && queryExtra) {
+        Object.entries(queryExtra).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') params.set(k, v);
+        });
+      }
+      params.set('page', pageNum);
+      return '?' + params.toString();
+    };
+  %>
+  <nav class="pagination" aria-label="Pagination">
+    <a href="<%= buildQuery(pagination.page - 1) %>" class="<%= pagination.page <= 1 ? 'disabled' : '' %>">&laquo; Prev</a>
+    <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+      <% if (i === pagination.page) { %>
+        <span class="active"><%= i %></span>
+      <% } else if (i === 1 || i === pagination.totalPages || Math.abs(i - pagination.page) <= 2) { %>
+        <a href="<%= buildQuery(i) %>"><%= i %></a>
+      <% } else if (Math.abs(i - pagination.page) === 3) { %>
+        <span class="disabled">&hellip;</span>
+      <% } %>
+    <% } %>
+    <a href="<%= buildQuery(pagination.page + 1) %>" class="<%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">Next &raquo;</a>
+  </nav>
+<% } %>

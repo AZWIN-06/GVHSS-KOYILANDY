@@ -1,0 +1,457 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Public Website Settings</h1>
+      <p>Edit everything visitors see on the Home page, About page, Principals, Courses, Contact details, and Footer.</p>
+    </div>
+    <div class="btn-group">
+      <a href="/admin/slides" class="btn btn-outline btn-sm">Manage Slides</a>
+      <a href="/admin/events" class="btn btn-outline btn-sm">Manage Events</a>
+      <a href="/" target="_blank" rel="noopener" class="btn btn-gold btn-sm">Preview Public Site &nearr;</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="btn-group mb-3">
+    <a href="/admin/site-settings?tab=hero" class="btn btn-sm <%= activeTab === 'hero' ? 'btn-primary' : 'btn-outline' %>">Hero &amp; Background</a>
+    <a href="/admin/site-settings?tab=courses" class="btn btn-sm <%= activeTab === 'courses' ? 'btn-primary' : 'btn-outline' %>">Courses (<%= settings.courses.length %>)</a>
+    <a href="/admin/site-settings?tab=about" class="btn btn-sm <%= activeTab === 'about' ? 'btn-primary' : 'btn-outline' %>">About &amp; Highlights</a>
+    <a href="/admin/site-settings?tab=principals" class="btn btn-sm <%= activeTab === 'principals' ? 'btn-primary' : 'btn-outline' %>">Principals (<%= settings.principals.length %>)</a>
+    <a href="/admin/site-settings?tab=contact" class="btn btn-sm <%= activeTab === 'contact' ? 'btn-primary' : 'btn-outline' %>">Contact &amp; Footer</a>
+  </div>
+
+  <% if (activeTab === 'hero') { %>
+    <div class="card">
+      <div class="card-header">
+        <h3>Home Hero Banner &amp; School Branding</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/hero" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="schoolName">School Name (Navbar / Footer)</label>
+              <input type="text" id="schoolName" name="schoolName" value="<%= settings.schoolName %>" required>
+            </div>
+            <div class="form-group">
+              <label for="schoolSubtitle">School Subtitle (Navbar)</label>
+              <input type="text" id="schoolSubtitle" name="schoolSubtitle" value="<%= settings.schoolSubtitle %>">
+            </div>
+
+            <div class="form-group">
+              <label for="badge">Hero Badge Text</label>
+              <input type="text" id="badge" name="badge" value="<%= settings.hero.badge %>" placeholder="e.g. Koyilandy, Kozhikode">
+            </div>
+            <div class="form-group">
+              <label for="buttonLabel">Hero Button Label</label>
+              <input type="text" id="buttonLabel" name="buttonLabel" value="<%= settings.hero.buttonLabel %>" placeholder="e.g. About Our School">
+            </div>
+
+            <div class="form-group full">
+              <label for="title">Hero Heading</label>
+              <input type="text" id="title" name="title" value="<%= settings.hero.title %>">
+            </div>
+
+            <div class="form-group full">
+              <label for="subtitle">Hero Subtitle</label>
+              <textarea id="subtitle" name="subtitle"><%= settings.hero.subtitle %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="buttonUrl">Hero Button Link</label>
+              <input type="text" id="buttonUrl" name="buttonUrl" value="<%= settings.hero.buttonUrl %>" placeholder="/about">
+            </div>
+
+            <div class="form-group">
+              <label for="image">Upload New Background Image (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" id="image" name="image" accept="image/*">
+            </div>
+
+            <div class="form-group full">
+              <label>Current Hero Background Preview</label>
+              <img src="<%= settings.hero.image %>" alt="Hero background" style="width:100%; max-height:260px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+              <span class="form-hint">Note: When active carousel slides exist under <a href="/admin/slides">Slides</a>, those slides appear in the homepage carousel; when none are active, this background image is shown.</span>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Save Hero &amp; Branding</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (activeTab === 'courses') { %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>Add New Course</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/courses" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="newCourseCode">Code <span class="req">*</span></label>
+              <input type="text" id="newCourseCode" name="code" required placeholder="e.g. HS, HSE, VHSE">
+            </div>
+            <div class="form-group">
+              <label for="newCourseTitle">Course Title <span class="req">*</span></label>
+              <input type="text" id="newCourseTitle" name="title" required placeholder="e.g. Higher Secondary">
+            </div>
+            <div class="form-group">
+              <label for="newCourseClasses">Classes / Levels</label>
+              <input type="text" id="newCourseClasses" name="classes" placeholder="e.g. Plus One & Plus Two (+1, +2)">
+            </div>
+            <div class="form-group">
+              <label for="newCourseOrder">Display Order</label>
+              <input type="number" id="newCourseOrder" name="order" value="<%= settings.courses.length %>">
+            </div>
+            <div class="form-group full">
+              <label for="newCourseSummary">Short Description</label>
+              <textarea id="newCourseSummary" name="summary" style="min-height:70px;"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="newCourseBranches">Sub-branches (comma-separated)</label>
+              <input type="text" id="newCourseBranches" name="branches" placeholder="e.g. Biology Science, Computer Science, Commerce, Humanities">
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="submit" class="btn btn-primary">+ Add Course</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-1" style="gap:1rem;">
+      <% settings.courses.sort((a,b) => (a.order||0) - (b.order||0)).forEach((c) => { %>
+        <div class="card">
+          <div class="card-header">
+            <h3><span class="badge badge-info"><%= c.code %></span> <%= c.title %></h3>
+            <form action="/admin/site-settings/courses/<%= c._id %>/delete" method="POST" class="inline-form" data-confirm="Delete course '<%= c.title %>'?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+          <div class="card-body">
+            <form action="/admin/site-settings/courses/<%= c._id %>" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Code</label>
+                  <input type="text" name="code" value="<%= c.code %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Title</label>
+                  <input type="text" name="title" value="<%= c.title %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Classes / Levels</label>
+                  <input type="text" name="classes" value="<%= c.classes %>">
+                </div>
+                <div class="form-group">
+                  <label>Order</label>
+                  <input type="number" name="order" value="<%= c.order || 0 %>">
+                </div>
+                <div class="form-group full">
+                  <label>Short Description</label>
+                  <textarea name="summary" style="min-height:70px;"><%= c.summary %></textarea>
+                </div>
+                <div class="form-group full">
+                  <label>Sub-branches (comma-separated)</label>
+                  <input type="text" name="branches" value="<%= Array.isArray(c.branches) ? c.branches.join(', ') : '' %>">
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (activeTab === 'about') { %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>About Page — Mission &amp; Vision</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/about" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="aboutSubtitle">About Page Subtitle</label>
+              <input type="text" id="aboutSubtitle" name="subtitle" value="<%= settings.about.subtitle %>">
+            </div>
+
+            <div class="form-group">
+              <label for="missionTitle">Mission Heading</label>
+              <input type="text" id="missionTitle" name="missionTitle" value="<%= settings.about.missionTitle %>">
+            </div>
+            <div class="form-group">
+              <label for="visionTitle">Vision Heading</label>
+              <input type="text" id="visionTitle" name="visionTitle" value="<%= settings.about.visionTitle %>">
+            </div>
+
+            <div class="form-group">
+              <label for="missionBody">Mission Paragraph 1</label>
+              <textarea id="missionBody" name="missionBody"><%= settings.about.missionBody %></textarea>
+            </div>
+            <div class="form-group">
+              <label for="visionBody">Vision Paragraph 1</label>
+              <textarea id="visionBody" name="visionBody"><%= settings.about.visionBody %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="missionBody2">Mission Paragraph 2 (optional)</label>
+              <textarea id="missionBody2" name="missionBody2"><%= settings.about.missionBody2 %></textarea>
+            </div>
+            <div class="form-group">
+              <label for="visionBody2">Vision Paragraph 2 (optional)</label>
+              <textarea id="visionBody2" name="visionBody2"><%= settings.about.visionBody2 %></textarea>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Save Mission &amp; Vision</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>Add Highlight Card (About Page)</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/pillars" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Title <span class="req">*</span></label>
+              <input type="text" name="title" required placeholder="e.g. Academic Excellence">
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" name="description" placeholder="Short summary shown inside the card">
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="submit" class="btn btn-sm btn-primary">+ Add Highlight</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-1" style="gap:1rem;">
+      <% settings.pillars.forEach((p) => { %>
+        <div class="card">
+          <div class="card-header">
+            <h3><%= p.title %></h3>
+            <form action="/admin/site-settings/pillars/<%= p._id %>/delete" method="POST" class="inline-form" data-confirm="Delete highlight '<%= p.title %>'?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+          <div class="card-body">
+            <form action="/admin/site-settings/pillars/<%= p._id %>" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Title</label>
+                  <input type="text" name="title" value="<%= p.title %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <input type="text" name="description" value="<%= p.description %>">
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Highlight</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (activeTab === 'principals') { %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>Add Principal Entry</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/principals" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Wing <span class="req">*</span></label>
+              <input type="text" name="wing" required placeholder="e.g. HSE, HS, VHSE">
+            </div>
+            <div class="form-group">
+              <label>Designation <span class="req">*</span></label>
+              <input type="text" name="designation" required placeholder="e.g. Principal (Higher Secondary)">
+            </div>
+            <div class="form-group">
+              <label>Name <span class="req">*</span></label>
+              <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+              <label>Qualification</label>
+              <input type="text" name="qualification" placeholder="e.g. M.Sc, B.Ed, SET">
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" name="phone">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" name="email">
+            </div>
+            <div class="form-group">
+              <label>Display Order</label>
+              <input type="number" name="order" value="<%= settings.principals.length %>">
+            </div>
+            <div class="form-group">
+              <label>Portrait Photo (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" name="photo" accept="image/*">
+            </div>
+            <div class="form-group full">
+              <label>Short Message</label>
+              <textarea name="message" style="min-height:70px;"></textarea>
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="submit" class="btn btn-primary">+ Add Principal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-1" style="gap:1rem;">
+      <% settings.principals.sort((a,b) => (a.order||0) - (b.order||0)).forEach((p) => { %>
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <img src="<%= p.photo || '/images/principal-hse.svg' %>" alt="" class="avatar avatar-sm">
+              <div>
+                <h3 class="mb-0"><%= p.name %> <span class="badge badge-info"><%= p.wing %></span></h3>
+                <span class="text-sm text-muted"><%= p.designation %></span>
+              </div>
+            </div>
+            <form action="/admin/site-settings/principals/<%= p._id %>/delete" method="POST" class="inline-form" data-confirm="Delete principal '<%= p.name %>'?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+          <div class="card-body">
+            <form action="/admin/site-settings/principals/<%= p._id %>" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Wing</label>
+                  <input type="text" name="wing" value="<%= p.wing %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Designation</label>
+                  <input type="text" name="designation" value="<%= p.designation %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Name</label>
+                  <input type="text" name="name" value="<%= p.name %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Qualification</label>
+                  <input type="text" name="qualification" value="<%= p.qualification %>">
+                </div>
+                <div class="form-group">
+                  <label>Phone</label>
+                  <input type="text" name="phone" value="<%= p.phone %>">
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" name="email" value="<%= p.email %>">
+                </div>
+                <div class="form-group">
+                  <label>Display Order</label>
+                  <input type="number" name="order" value="<%= p.order || 0 %>">
+                </div>
+                <div class="form-group">
+                  <label>Replace Photo (optional)</label>
+                  <input type="file" name="photo" accept="image/*">
+                </div>
+                <div class="form-group full">
+                  <label>Short Message</label>
+                  <textarea name="message" style="min-height:70px;"><%= p.message %></textarea>
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Principal Details</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (activeTab === 'contact') { %>
+    <div class="card">
+      <div class="card-header">
+        <h3>Office Contact Details &amp; Footer</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/contact" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="officeName">Office Name</label>
+              <input type="text" id="officeName" name="officeName" value="<%= settings.office.name %>">
+            </div>
+            <div class="form-group">
+              <label for="officeHours">Office Hours</label>
+              <input type="text" id="officeHours" name="officeHours" value="<%= settings.office.hours %>">
+            </div>
+            <div class="form-group">
+              <label for="officePhone">Office Phone</label>
+              <input type="text" id="officePhone" name="officePhone" value="<%= settings.office.phone %>">
+            </div>
+            <div class="form-group">
+              <label for="officeEmail">Office Email</label>
+              <input type="email" id="officeEmail" name="officeEmail" value="<%= settings.office.email %>">
+            </div>
+            <div class="form-group full">
+              <label for="officeAddress">Full Address</label>
+              <textarea id="officeAddress" name="officeAddress" style="min-height:70px;"><%= settings.office.address %></textarea>
+            </div>
+
+            <div class="form-group full" style="border-top:1px solid var(--border); padding-top:1rem; margin-top:0.5rem;">
+              <h4 class="mb-1">Footer Settings</h4>
+            </div>
+            <div class="form-group full">
+              <label for="footerTagline">Footer Tagline</label>
+              <textarea id="footerTagline" name="footerTagline" style="min-height:70px;"><%= settings.footer.tagline %></textarea>
+            </div>
+            <div class="form-group">
+              <label for="footerLocation">Footer Location Line</label>
+              <input type="text" id="footerLocation" name="footerLocation" value="<%= settings.footer.location %>">
+            </div>
+            <div class="form-group">
+              <label for="developedBy">Developed By Credit</label>
+              <input type="text" id="developedBy" name="developedBy" value="<%= settings.footer.developedBy %>">
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Save Contact &amp; Footer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <% } %>
+</div>

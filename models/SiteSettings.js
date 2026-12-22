@@ -1,0 +1,106 @@
+const mongoose = require('mongoose');
+
+const courseItemSchema = new mongoose.Schema({
+  code: { type: String, required: true, trim: true, maxlength: 20 },
+  title: { type: String, required: true, trim: true, maxlength: 120 },
+  classes: { type: String, trim: true, default: '', maxlength: 100 },
+  summary: { type: String, trim: true, default: '', maxlength: 500 },
+  branches: { type: [String], default: [] },
+  order: { type: Number, default: 0 },
+});
+
+const pillarItemSchema = new mongoose.Schema({
+  title: { type: String, required: true, trim: true, maxlength: 100 },
+  description: { type: String, trim: true, default: '', maxlength: 500 },
+});
+
+const principalItemSchema = new mongoose.Schema({
+  wing: { type: String, required: true, trim: true, maxlength: 20 },
+  designation: { type: String, required: true, trim: true, maxlength: 120 },
+  name: { type: String, required: true, trim: true, maxlength: 120 },
+  qualification: { type: String, trim: true, default: '', maxlength: 160 },
+  photo: { type: String, default: '' },
+  phone: { type: String, trim: true, default: '', maxlength: 60 },
+  email: { type: String, trim: true, default: '', maxlength: 120 },
+  message: { type: String, trim: true, default: '', maxlength: 500 },
+  order: { type: Number, default: 0 },
+});
+
+const siteSettingsSchema = new mongoose.Schema(
+  {
+    key: {
+      type: String,
+      default: 'default',
+      unique: true,
+    },
+    schoolName: {
+      type: String,
+      default: 'GVHSS Koyilandy',
+      trim: true,
+    },
+    schoolSubtitle: {
+      type: String,
+      default: 'Govt. Vocational Higher Secondary School',
+      trim: true,
+    },
+    hero: {
+      image: { type: String, default: '/images/school-campus.jpg' },
+      badge: { type: String, default: 'Koyilandy, Kozhikode' },
+      title: { type: String, default: 'Government Vocational Higher Secondary School, Koyilandy' },
+      subtitle: {
+        type: String,
+        default: 'Empowering students through strong academics, practical vocational education, and community spirit.',
+      },
+      buttonLabel: { type: String, default: 'About Our School' },
+      buttonUrl: { type: String, default: '/about' },
+    },
+    courses: {
+      type: [courseItemSchema],
+      default: [],
+    },
+    about: {
+      subtitle: {
+        type: String,
+        default: 'Government Vocational Higher Secondary School, Koyilandy, Kozhikode District, Kerala',
+      },
+      missionTitle: { type: String, default: 'Our Mission' },
+      missionBody: { type: String, default: '' },
+      missionBody2: { type: String, default: '' },
+      visionTitle: { type: String, default: 'Our Vision' },
+      visionBody: { type: String, default: '' },
+      visionBody2: { type: String, default: '' },
+    },
+    pillars: {
+      type: [pillarItemSchema],
+      default: [],
+    },
+    principals: {
+      type: [principalItemSchema],
+      default: [],
+    },
+    office: {
+      name: { type: String, default: 'GVHSS Koyilandy School Office' },
+      address: {
+        type: String,
+        default: 'Government Vocational Higher Secondary School, Koyilandy, Kozhikode District, Kerala — 673305',
+      },
+      phone: { type: String, default: 'Update Official Office Number' },
+      email: { type: String, default: 'office@gvhsskoyilandy.edu.in' },
+      hours: { type: String, default: 'Monday – Friday: 9:30 AM – 4:00 PM' },
+    },
+    footer: {
+      tagline: {
+        type: String,
+        default:
+          'Government Vocational Higher Secondary School, Koyilandy — nurturing academic excellence, vocational readiness, and community values in Kozhikode, Kerala.',
+      },
+      location: { type: String, default: 'Koyilandy, Kozhikode District, Kerala' },
+      developedBy: { type: String, default: 'KMCT CEETM NSS UNIT 713' },
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+module.exports = mongoose.model('SiteSettings', siteSettingsSchema);

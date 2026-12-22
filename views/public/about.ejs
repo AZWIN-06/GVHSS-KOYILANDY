@@ -1,0 +1,131 @@
+<%
+  const _site = (typeof siteSettings !== 'undefined' && siteSettings) ? siteSettings : {};
+  const _about = _site.about || {};
+  const _pillars = Array.isArray(_site.pillars) ? _site.pillars : [];
+  const _principals = Array.isArray(_site.principals)
+    ? [..._site.principals].sort((a, b) => (a.order || 0) - (b.order || 0))
+    : [];
+  const _office = _site.office || {
+    name: 'GVHSS Koyilandy School Office',
+    hours: '',
+    phone: '',
+    email: '',
+    address: '',
+  };
+%>
+<div class="page-header">
+  <div class="container">
+    <h1 class="font-serif">About <%= _site.schoolName || 'GVHSS Koyilandy' %></h1>
+    <p><%= _about.subtitle || 'Government Vocational Higher Secondary School, Koyilandy, Kozhikode District, Kerala' %></p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid grid-2 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <span class="course-code">Mission</span>
+        <h2 class="font-serif mt-1"><%= _about.missionTitle || 'Our Mission' %></h2>
+        <% if (_about.missionBody) { %>
+          <p class="text-muted" style="white-space: pre-line;"><%= _about.missionBody %></p>
+        <% } %>
+        <% if (_about.missionBody2) { %>
+          <p class="text-muted mb-0" style="white-space: pre-line;"><%= _about.missionBody2 %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <span class="course-code" style="background: var(--success-bg); color: var(--success-text);">Vision</span>
+        <h2 class="font-serif mt-1"><%= _about.visionTitle || 'Our Vision' %></h2>
+        <% if (_about.visionBody) { %>
+          <p class="text-muted" style="white-space: pre-line;"><%= _about.visionBody %></p>
+        <% } %>
+        <% if (_about.visionBody2) { %>
+          <p class="text-muted mb-0" style="white-space: pre-line;"><%= _about.visionBody2 %></p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <% if (_principals.length > 0) { %>
+    <section class="mb-3">
+      <div class="section-header">
+        <div>
+          <h2 class="font-serif">Our Principals</h2>
+          <p class="section-subtitle">Academic leadership across Higher Secondary (HSE), High School (HS), and Vocational Higher Secondary (VHSE).</p>
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        <% _principals.forEach((p) => { %>
+          <article class="card principal-card">
+            <div class="principal-photo-wrap">
+              <img src="<%= p.photo || '/images/principal-hse.svg' %>" alt="<%= p.designation %>" class="principal-photo">
+              <span class="principal-wing-badge"><%= p.wing %></span>
+            </div>
+            <div class="card-body">
+              <h3 class="mb-0"><%= p.name %></h3>
+              <p class="principal-role"><%= p.designation %></p>
+              <% if (p.qualification) { %>
+                <p class="text-sm text-muted mb-1"><strong>Qualification:</strong> <%= p.qualification %></p>
+              <% } %>
+              <% if (p.message) { %>
+                <p class="text-sm text-muted mb-2"><%= p.message %></p>
+              <% } %>
+              <div class="principal-contact text-sm">
+                <% if (p.phone) { %><div>&#128222; <%= p.phone %></div><% } %>
+                <% if (p.email) { %><div>&#9993; <a href="mailto:<%= p.email %>"><%= p.email %></a></div><% } %>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (_pillars.length > 0) { %>
+    <div class="grid grid-3 mb-3">
+      <% _pillars.forEach((pillar) => { %>
+        <div class="card">
+          <div class="card-body">
+            <h3><%= pillar.title %></h3>
+            <p class="text-muted text-sm mb-0"><%= pillar.description %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <section id="contact" class="card contact-card">
+    <div class="card-header">
+      <h2 class="font-serif mb-0" style="font-size:1.3rem;">Office Contact Details</h2>
+      <span class="badge badge-info">Contact Us</span>
+    </div>
+    <div class="card-body">
+      <dl class="detail-grid">
+        <div class="detail-item">
+          <dt>School Office</dt>
+          <dd><strong><%= _office.name %></strong></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Office Hours</dt>
+          <dd><%= _office.hours %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Phone</dt>
+          <dd><%= _office.phone %></dd>
+        </div>
+        <div class="detail-item">
+          <dt>Email</dt>
+          <dd><a href="mailto:<%= _office.email %>"><%= _office.email %></a></dd>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <dt>Address</dt>
+          <dd><%= _office.address %></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</div>

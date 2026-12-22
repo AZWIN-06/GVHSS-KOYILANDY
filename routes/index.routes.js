@@ -1,0 +1,81 @@
+const express = require('express');
+const router = express.Router();
+const Slide = require('../models/Slide');
+const Event = require('../models/Event');
+const { getSiteSettings } = require('../services/siteSettings.service');
+const { isValidObjectId } = require('../utils/helpers');
+
+router.get('/', async (req, res, next) => {
+  try {
+    const [slides, achievements, events, siteSettings] = await Promise.all([
+      Slide.find({ isActive: true }).sort({ order: 1, createdAt: -1 }).lean(),
+      Slide.find({ isActive: true, type: 'achievement' }).sort({ order: 1, createdAt: -1 }).limit(4).lean(),
+      Event.find({ isPublished: true }).sort({ dateTime: -1 }).limit(6).lean(),
+      getSiteSettings(),
+    ]);
+
+    res.render('public/home', {
+      title: `Welcome to ${siteSettings.schoolName || 'GVHSS Koyilandy'}`,
+      slides,
+      achievements,
+      events,
+      siteSettings,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/about', async (req, res, next) => {
+  try {
+    const siteSettings = await getSiteSettings();
+    res.render('public/about', {
+      title: 'About Us',
+      siteSettings,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/contact', (req, res) => {
+  res.redirect('/about#contact');
+});
+
+router.get('/events', async (req, res, next) => {
+  try {
+    const events = await Event.find({ isPublished: true }).sort({ dateTime: -1 }).lean();
+    res.render('public/events', {
+      title: 'Events & Announcements',
+      events,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/events/:id', async (req, res, next) => {
+  try {
+    if (!isValidObjectId(req.params.id)) {
+      return res.status(404).render('errors/404', {
+        title: 'Event Not Found',
+        message: 'The requested event does not exist.',
+      });
+    }
+    const event = await Event.findOne({ _id: req.params.id, isPublished: true }).lean();
+    if (!event) {
+      return res.status(404).render('errors/404', {
+        title: 'Event Not Found',
+        message: 'This event could not be found or is not published yet.',
+      });
+    }
+    return res.render('public/event-detail', {
+      title: event.title,
+      event,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+module.exports = router;

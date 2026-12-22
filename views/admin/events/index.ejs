@@ -1,0 +1,66 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Events</h1>
+      <p>Create and publish school events displayed on the public website.</p>
+    </div>
+    <a href="/admin/events/new" class="btn btn-primary">+ Create Event</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <% if (events && events.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Banner</th>
+              <th>Title</th>
+              <th>Date &amp; Time</th>
+              <th>Venue</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% events.forEach((e) => { %>
+              <tr>
+                <td>
+                  <% if (e.image) { %>
+                    <img src="<%= e.image %>" alt="" class="thumb">
+                  <% } else { %>
+                    <span class="text-muted text-sm">None</span>
+                  <% } %>
+                </td>
+                <td><strong><%= e.title %></strong></td>
+                <td class="text-sm"><%= helpers.formatDateTime(e.dateTime) %></td>
+                <td class="text-sm"><%= e.venue %></td>
+                <td>
+                  <span class="badge <%= e.isPublished ? 'badge-success' : 'badge-neutral' %>">
+                    <%= e.isPublished ? 'Published' : 'Draft' %>
+                  </span>
+                </td>
+                <td class="text-right">
+                  <div class="btn-group" style="justify-content:flex-end;">
+                    <a href="/admin/events/<%= e._id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+                    <form action="/admin/events/<%= e._id %>/delete" method="POST" class="inline-form" data-confirm="Delete event '<%= e.title %>'?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No events created yet</h3>
+        <p>Create your first event card to showcase on the homepage.</p>
+        <a href="/admin/events/new" class="btn btn-primary btn-sm">+ Create Event</a>
+      </div>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Homepage Carousel Slides</h1>
+      <p>Manage featured banners and achievement highlights on the home page.</p>
+    </div>
+    <a href="/admin/slides/new" class="btn btn-primary">+ Add Slide</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <% if (slides && slides.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Preview</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Order</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% slides.forEach((s) => { %>
+              <tr>
+                <td><img src="<%= s.image %>" alt="<%= s.title %>" class="thumb"></td>
+                <td>
+                  <strong><%= s.title %></strong>
+                  <% if (s.caption) { %><div class="text-sm text-muted"><%= s.caption.length > 60 ? s.caption.slice(0, 60) + '…' : s.caption %></div><% } %>
+                </td>
+                <td><span class="badge badge-<%= s.type %>"><%= s.type %></span></td>
+                <td><%= s.order %></td>
+                <td>
+                  <span class="badge <%= s.isActive ? 'badge-success' : 'badge-neutral' %>">
+                    <%= s.isActive ? 'Active' : 'Hidden' %>
+                  </span>
+                </td>
+                <td class="text-right">
+                  <div class="btn-group" style="justify-content:flex-end;">
+                    <a href="/admin/slides/<%= s._id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+                    <form action="/admin/slides/<%= s._id %>/delete" method="POST" class="inline-form" data-confirm="Delete slide '<%= s.title %>'?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No carousel slides yet</h3>
+        <p>Upload an achievement or campus banner to bring the homepage to life.</p>
+        <a href="/admin/slides/new" class="btn btn-primary btn-sm">+ Add Slide</a>
+      </div>
+    <% } %>
+  </div>
+</div>

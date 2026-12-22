@@ -1,0 +1,80 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1><%= mode === 'edit' ? `Edit Event` : 'Create New Event' %></h1>
+      <p>Published events appear on the homepage and Events directory.</p>
+    </div>
+    <a href="/admin/events" class="btn btn-outline btn-sm">&larr; Back to Events</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error">
+      <ul>
+        <% errors.forEach((e) => { %><li><%= e.msg %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-body">
+      <form
+        action="<%= mode === 'edit' ? `/admin/events/${event._id}` : '/admin/events' %>"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="title">Event Title <span class="req">*</span></label>
+            <input type="text" id="title" name="title" value="<%= event.title || '' %>" required>
+          </div>
+
+          <div class="form-group">
+            <label for="dateTime">Date &amp; Time <span class="req">*</span></label>
+            <input type="datetime-local" id="dateTime" name="dateTime" value="<%= helpers.toInputDateTime(event.dateTime) %>" required>
+          </div>
+
+          <div class="form-group">
+            <label for="venue">Venue <span class="req">*</span></label>
+            <input type="text" id="venue" name="venue" value="<%= event.venue || '' %>" required placeholder="e.g. School Auditorium">
+          </div>
+
+          <div class="form-group full">
+            <label for="description">Description <span class="req">*</span></label>
+            <textarea id="description" name="description" required style="min-height:130px;"><%= event.description || '' %></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="otherDetails">Other Details (optional)</label>
+            <textarea id="otherDetails" name="otherDetails" placeholder="Registration instructions, chief guests, contact info..."><%= event.otherDetails || '' %></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="image">Event Banner Image (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+            <input type="file" id="image" name="image" accept="image/*">
+            <% if (mode === 'edit' && event.image) { %>
+              <div class="mt-1">
+                <img src="<%= event.image %>" alt="Current banner" style="max-height:140px; border-radius:6px; border:1px solid var(--border);">
+              </div>
+            <% } %>
+          </div>
+
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" name="isPublished" <%= event.isPublished ? 'checked' : '' %>>
+              <span>Publish this event on the public website</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-group mt-3">
+          <button type="submit" class="btn btn-primary"><%= mode === 'edit' ? 'Save Changes' : 'Create Event' %></button>
+          <a href="/admin/events" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

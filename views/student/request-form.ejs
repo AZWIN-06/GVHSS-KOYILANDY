@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Request Profile Correction</h1>
+      <p>Submitted requests are reviewed by the administrator before your profile is updated.</p>
+    </div>
+    <a href="/student/requests" class="btn btn-outline btn-sm">&larr; Back to Requests</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error">
+      <ul>
+        <% errors.forEach((e) => { %><li><%= e.msg %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-body">
+      <form action="/student/requests/new" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="form-group">
+          <label for="field">Field to Change <span class="req">*</span></label>
+          <select id="field" name="field" required data-request-field data-current-map='<%- JSON.stringify(currentValues) %>'>
+            <option value="">— Select Field —</option>
+            <% Object.entries(fields).forEach(([key, label]) => { %>
+              <option value="<%= key %>" <%= formData.field === key ? 'selected' : '' %>><%= label %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="currentPreview">Current Value on Record</label>
+          <input type="text" id="currentPreview" data-current-value readonly style="background:#f8fafc; color:var(--text-muted);">
+        </div>
+
+        <div class="form-group">
+          <label for="requestedValue">Requested New Value <span class="req">*</span></label>
+          <input type="text" id="requestedValue" name="requestedValue" value="<%= formData.requestedValue || '' %>" required placeholder="Enter the corrected value">
+          <span class="form-hint">Date format: YYYY-MM-DD. Blood groups: <%= bloodGroups.join(', ') %>.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="reason">Reason for Change <span class="req">*</span></label>
+          <textarea id="reason" name="reason" required placeholder="Briefly explain why this change is needed"><%= formData.reason || '' %></textarea>
+        </div>
+
+        <div class="btn-group mt-2">
+          <button type="submit" class="btn btn-primary">Submit Request</button>
+          <a href="/student/requests" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

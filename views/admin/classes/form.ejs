@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1><%= mode === 'edit' ? `Edit Class: ${classRoom.standard} - ${classRoom.division}` : 'Add New Class' %></h1>
+      <p>Configure standard, division, academic year, and class teacher.</p>
+    </div>
+    <a href="/admin/classes" class="btn btn-outline btn-sm">&larr; Back to Classes</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error">
+      <ul>
+        <% errors.forEach((e) => { %><li><%= e.msg %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-body">
+      <form action="<%= mode === 'edit' ? `/admin/classes/${classRoom._id}` : '/admin/classes' %>" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="wing">Section / Wing <span class="req">*</span></label>
+            <select id="wing" name="wing" required>
+              <option value="">— Select Wing —</option>
+              <% (typeof wings !== 'undefined' ? wings : []).forEach((w) => { %>
+                <option value="<%= w.code %>" <%= classRoom.wing === w.code ? 'selected' : '' %>><%= w.label %></option>
+              <% }) %>
+            </select>
+            <span class="form-hint">Used to keep HS, HSS, and VHSE timetables separate.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="standard">Standard <span class="req">*</span></label>
+            <input type="text" id="standard" name="standard" list="standard-options" value="<%= classRoom.standard || '' %>" required placeholder="e.g. 10, +1, +2">
+            <datalist id="standard-options">
+              <% standards.forEach((s) => { %><option value="<%= s %>"><% }) %>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="division">Division <span class="req">*</span></label>
+            <input type="text" id="division" name="division" value="<%= classRoom.division || '' %>" required placeholder="e.g. A, B, CS">
+          </div>
+
+          <div class="form-group">
+            <label for="academicYear">Academic Year <span class="req">*</span></label>
+            <input type="text" id="academicYear" name="academicYear" value="<%= classRoom.academicYear || '' %>" required placeholder="2026-27">
+          </div>
+
+          <div class="form-group">
+            <label for="classTeacher">Class Teacher</label>
+            <select id="classTeacher" name="classTeacher">
+              <option value="">— Unassigned —</option>
+              <% const selectedTeacher = classRoom.classTeacher ? String(classRoom.classTeacher._id || classRoom.classTeacher) : ''; %>
+              <% facultyList.forEach((f) => { %>
+                <option value="<%= f._id %>" <%= selectedTeacher === String(f._id) ? 'selected' : '' %>>
+                  <%= f.name %> (<%= f.role || 'Teacher' %>)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-group mt-3">
+          <button type="submit" class="btn btn-primary"><%= mode === 'edit' ? 'Save Changes' : 'Create Class' %></button>
+          <a href="/admin/classes" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

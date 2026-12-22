@@ -1,0 +1,355 @@
+const {
+  getOrCreateSiteSettingsDoc,
+  invalidateSiteSettingsCache,
+} = require('../../services/siteSettings.service');
+const { parseCommaList, safeUnlinkPublicFile } = require('../../utils/helpers');
+
+const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'contact']);
+
+function getTab(req) {
+  const t = String(req.query.tab || req.body.tab || 'hero').toLowerCase();
+  return VALID_TABS.has(t) ? t : 'hero';
+}
+
+async function renderSettings(req, res, next) {
+  try {
+    const settingsDoc = await getOrCreateSiteSettingsDoc();
+    const settings = settingsDoc.toObject();
+    const activeTab = getTab(req);
+
+    res.render('admin/site-settings/index', {
+      title: 'Public Website Settings',
+      settings,
+      activeTab,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateHero(req, res, next) {
+  const uploaded = req.file ? `/uploads/site/${req.file.filename}` : null;
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const oldImage = doc.hero.image;
+
+    doc.schoolName = String(req.body.schoolName || doc.schoolName).trim() || 'GVHSS Koyilandy';
+    doc.schoolSubtitle = String(req.body.schoolSubtitle || '').trim();
+    doc.hero.badge = String(req.body.badge || '').trim();
+    doc.hero.title = String(req.body.title || '').trim();
+    doc.hero.subtitle = String(req.body.subtitle || '').trim();
+    doc.hero.buttonLabel = String(req.body.buttonLabel || '').trim();
+    doc.hero.buttonUrl = String(req.body.buttonUrl || '/about').trim() || '/about';
+
+    if (uploaded) {
+      doc.hero.image = uploaded;
+    }
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+
+    if (uploaded && oldImage && oldImage.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldImage);
+    }
+
+    req.flash('success', 'Hero banner and school branding updated.');
+    return res.redirect('/admin/site-settings?tab=hero');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function updateAbout(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+
+    doc.about.subtitle = String(req.body.subtitle || '').trim();
+    doc.about.missionTitle = String(req.body.missionTitle || 'Our Mission').trim();
+    doc.about.missionBody = String(req.body.missionBody || '').trim();
+    doc.about.missionBody2 = String(req.body.missionBody2 || '').trim();
+    doc.about.visionTitle = String(req.body.visionTitle || 'Our Vision').trim();
+    doc.about.visionBody = String(req.body.visionBody || '').trim();
+    doc.about.visionBody2 = String(req.body.visionBody2 || '').trim();
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+
+    req.flash('success', 'About page Mission & Vision updated.');
+    return res.redirect('/admin/site-settings?tab=about');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updateContactAndFooter(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+
+    doc.office.name = String(req.body.officeName || '').trim();
+    doc.office.phone = String(req.body.officePhone || '').trim();
+    doc.office.email = String(req.body.officeEmail || '').trim();
+    doc.office.hours = String(req.body.officeHours || '').trim();
+    doc.office.address = String(req.body.officeAddress || '').trim();
+
+    doc.footer.tagline = String(req.body.footerTagline || '').trim();
+    doc.footer.location = String(req.body.footerLocation || '').trim();
+    doc.footer.developedBy = String(req.body.developedBy || 'KMCT CEETM NSS UNIT 713').trim();
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+
+    req.flash('success', 'Office contact details and footer updated.');
+    return res.redirect('/admin/site-settings?tab=contact');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// ===== Courses CRUD =====
+async function createCourse(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const code = String(req.body.code || '').trim().toUpperCase();
+    const title = String(req.body.title || '').trim();
+
+    if (!code || !title) {
+      req.flash('error', 'Course code and title are required.');
+      return res.redirect('/admin/site-settings?tab=courses');
+    }
+
+    doc.courses.push({
+      code,
+      title,
+      classes: String(req.body.classes || '').trim(),
+      summary: String(req.body.summary || '').trim(),
+      branches: parseCommaList(req.body.branches),
+      order: Number(req.body.order) || doc.courses.length,
+    });
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Course "${title}" added.`);
+    return res.redirect('/admin/site-settings?tab=courses');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updateCourse(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.courses.id(req.params.courseId);
+    if (!item) {
+      req.flash('error', 'Course not found.');
+      return res.redirect('/admin/site-settings?tab=courses');
+    }
+
+    item.code = String(req.body.code || item.code).trim().toUpperCase();
+    item.title = String(req.body.title || item.title).trim();
+    item.classes = String(req.body.classes || '').trim();
+    item.summary = String(req.body.summary || '').trim();
+    item.branches = parseCommaList(req.body.branches);
+    item.order = Number(req.body.order) || 0;
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Course "${item.title}" updated.`);
+    return res.redirect('/admin/site-settings?tab=courses');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function deleteCourse(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.courses.id(req.params.courseId);
+    if (!item) {
+      req.flash('error', 'Course not found.');
+      return res.redirect('/admin/site-settings?tab=courses');
+    }
+    const title = item.title;
+    item.deleteOne();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Course "${title}" deleted.`);
+    return res.redirect('/admin/site-settings?tab=courses');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// ===== About Pillars CRUD =====
+async function createPillar(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const title = String(req.body.title || '').trim();
+    if (!title) {
+      req.flash('error', 'Pillar title is required.');
+      return res.redirect('/admin/site-settings?tab=about');
+    }
+    doc.pillars.push({
+      title,
+      description: String(req.body.description || '').trim(),
+    });
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Highlight "${title}" added.`);
+    return res.redirect('/admin/site-settings?tab=about');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updatePillar(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.pillars.id(req.params.pillarId);
+    if (!item) {
+      req.flash('error', 'Highlight not found.');
+      return res.redirect('/admin/site-settings?tab=about');
+    }
+    item.title = String(req.body.title || item.title).trim();
+    item.description = String(req.body.description || '').trim();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Highlight "${item.title}" updated.`);
+    return res.redirect('/admin/site-settings?tab=about');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function deletePillar(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.pillars.id(req.params.pillarId);
+    if (!item) {
+      req.flash('error', 'Highlight not found.');
+      return res.redirect('/admin/site-settings?tab=about');
+    }
+    item.deleteOne();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', 'Highlight deleted.');
+    return res.redirect('/admin/site-settings?tab=about');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// ===== Principals CRUD =====
+async function createPrincipal(req, res, next) {
+  const uploaded = req.file ? `/uploads/site/${req.file.filename}` : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const name = String(req.body.name || '').trim();
+    const designation = String(req.body.designation || '').trim();
+    const wing = String(req.body.wing || '').trim().toUpperCase();
+
+    if (!name || !designation || !wing) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Wing, designation, and name are required for a principal.');
+      return res.redirect('/admin/site-settings?tab=principals');
+    }
+
+    doc.principals.push({
+      wing,
+      designation,
+      name,
+      qualification: String(req.body.qualification || '').trim(),
+      phone: String(req.body.phone || '').trim(),
+      email: String(req.body.email || '').trim(),
+      message: String(req.body.message || '').trim(),
+      photo: uploaded || '/images/principal-hse.svg',
+      order: Number(req.body.order) || doc.principals.length,
+    });
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Principal "${name}" (${wing}) added.`);
+    return res.redirect('/admin/site-settings?tab=principals');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function updatePrincipal(req, res, next) {
+  const uploaded = req.file ? `/uploads/site/${req.file.filename}` : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.principals.id(req.params.principalId);
+    if (!item) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Principal record not found.');
+      return res.redirect('/admin/site-settings?tab=principals');
+    }
+
+    const oldPhoto = item.photo;
+    item.wing = String(req.body.wing || item.wing).trim().toUpperCase();
+    item.designation = String(req.body.designation || item.designation).trim();
+    item.name = String(req.body.name || item.name).trim();
+    item.qualification = String(req.body.qualification || '').trim();
+    item.phone = String(req.body.phone || '').trim();
+    item.email = String(req.body.email || '').trim();
+    item.message = String(req.body.message || '').trim();
+    item.order = Number(req.body.order) || 0;
+    if (uploaded) {
+      item.photo = uploaded;
+    }
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+
+    if (uploaded && oldPhoto && oldPhoto.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldPhoto);
+    }
+
+    req.flash('success', `Principal "${item.name}" (${item.wing}) updated.`);
+    return res.redirect('/admin/site-settings?tab=principals');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function deletePrincipal(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.principals.id(req.params.principalId);
+    if (!item) {
+      req.flash('error', 'Principal record not found.');
+      return res.redirect('/admin/site-settings?tab=principals');
+    }
+    const oldPhoto = item.photo;
+    const name = item.name;
+    item.deleteOne();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (oldPhoto && oldPhoto.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldPhoto);
+    }
+    req.flash('success', `Principal "${name}" deleted.`);
+    return res.redirect('/admin/site-settings?tab=principals');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = {
+  renderSettings,
+  updateHero,
+  updateAbout,
+  updateContactAndFooter,
+  createCourse,
+  updateCourse,
+  deleteCourse,
+  createPillar,
+  updatePillar,
+  deletePillar,
+  createPrincipal,
+  updatePrincipal,
+  deletePrincipal,
+};

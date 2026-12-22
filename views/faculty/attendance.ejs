@@ -1,0 +1,116 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Attendance: <%= classRoom.standard %> - <%= classRoom.division %></h1>
+      <p>Academic Year <%= classRoom.academicYear %> &bull; <%= rows.length %> enrolled student(s)</p>
+    </div>
+    <a href="/faculty/dashboard" class="btn btn-outline btn-sm">&larr; Dashboard</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card mb-3">
+    <div class="card-header">
+      <form method="GET" action="/faculty/attendance/<%= classRoom._id %>" style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <label for="attDate" style="margin:0;">Date:</label>
+        <input type="date" id="attDate" name="date" value="<%= selectedDate %>" style="width:auto;">
+        <button type="submit" class="btn btn-sm btn-outline">Load Date</button>
+        <span class="badge <%= isExisting ? 'badge-info' : 'badge-warning' %>">
+          <%= isExisting ? 'Saved Record (Editing)' : 'Not Marked Yet' %>
+        </span>
+      </form>
+      <% if (rows.length > 0) { %>
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm btn-outline" data-mark-all="present">All Present</button>
+          <button type="button" class="btn btn-sm btn-outline" data-mark-all="absent">All Absent</button>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (rows.length > 0) { %>
+      <form method="POST" action="/faculty/attendance/<%= classRoom._id %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="date" value="<%= selectedDate %>">
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Admission No</th>
+                <th>Student Name</th>
+                <th class="text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% rows.forEach((row) => { %>
+                <% const sid = String(row.student._id); %>
+                <tr>
+                  <td><strong><%= row.student.admissionNo %></strong></td>
+                  <td><%= row.student.name %></td>
+                  <td class="text-right">
+                    <div class="att-toggle">
+                      <input type="radio" id="p-<%= sid %>" name="status[<%= sid %>]" value="present" <%= row.status === 'present' ? 'checked' : '' %>>
+                      <label for="p-<%= sid %>">Present</label>
+
+                      <input type="radio" id="a-<%= sid %>" name="status[<%= sid %>]" value="absent" <%= row.status === 'absent' ? 'checked' : '' %>>
+                      <label for="a-<%= sid %>">Absent</label>
+
+                      <input type="radio" id="l-<%= sid %>" name="status[<%= sid %>]" value="late" <%= row.status === 'late' ? 'checked' : '' %>>
+                      <label for="l-<%= sid %>">Late</label>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-body" style="border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <span class="text-sm text-muted">Saving will <%= isExisting ? 'update' : 'record' %> attendance for <strong><%= selectedDate %></strong>.</span>
+          <button type="submit" class="btn btn-primary">Save Attendance</button>
+        </div>
+      </form>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No students assigned to this class</h3>
+        <p class="mb-0">Ask the administrator to enroll students into <%= classRoom.standard %> - <%= classRoom.division %>.</p>
+      </div>
+    <% } %>
+  </div>
+
+  <% if (history && history.length > 0) { %>
+    <div class="card">
+      <div class="card-header">
+        <h3>Recent Attendance History</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Present</th>
+              <th>Absent</th>
+              <th>Late</th>
+              <th>Total</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% history.forEach((h) => { %>
+              <tr>
+                <td><strong><%= helpers.formatDate(h.date) %></strong></td>
+                <td><span class="badge badge-present"><%= h.present %></span></td>
+                <td><span class="badge badge-absent"><%= h.absent %></span></td>
+                <td><span class="badge badge-late"><%= h.late %></span></td>
+                <td><%= h.total %></td>
+                <td class="text-right">
+                  <a href="/faculty/attendance/<%= classRoom._id %>?date=<%= helpers.toInputDate(h.date) %>" class="btn btn-sm btn-outline">Open</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>

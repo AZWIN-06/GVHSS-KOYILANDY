@@ -1,0 +1,48 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>My Change Requests</h1>
+      <p>Track profile correction requests submitted to the administrator.</p>
+    </div>
+    <a href="/faculty/requests/new" class="btn btn-primary btn-sm">+ New Request</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <% if (requests && requests.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Current Value</th>
+              <th>Requested Value</th>
+              <th>Status</th>
+              <th>Admin Remark</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% requests.forEach((r) => { %>
+              <tr>
+                <td><strong><%= fieldLabels[r.field] || r.field %></strong></td>
+                <td class="text-sm text-muted"><%= r.currentValue || '(empty)' %></td>
+                <td class="text-sm"><%= r.requestedValue %></td>
+                <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
+                <td class="text-sm text-muted"><%= r.adminRemark || '—' %></td>
+                <td class="text-sm text-muted"><%= helpers.formatDate(r.createdAt) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No change requests yet</h3>
+        <p>Need to update your phone, email, address, or qualifications? Submit a request.</p>
+        <a href="/faculty/requests/new" class="btn btn-primary btn-sm">+ Submit Request</a>
+      </div>
+    <% } %>
+  </div>
+</div>

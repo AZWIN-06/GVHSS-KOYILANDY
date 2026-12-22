@@ -1,0 +1,119 @@
+const path = require('path');
+const express = require('express');
+const expressLayouts = require('express-ejs-layouts');
+const session = require('express-session');
+const MongoStore = require('connect-mongo');
+const flash = require('connect-flash');
+const helmet = require('helmet');
+const methodOverride = require('method-override');
+const morgan = require('morgan');
+
+const { attachUser } = require('./middleware/auth');
+const { ensureCsrfToken, globalCsrfProtection } = require('./middleware/csrf');
+const { notFoundHandler, errorHandler } = require('./middleware/error');
+const helpers = require('./utils/helpers');
+const constants = require('./utils/constants');
+const { getSiteSettings } = require('./services/siteSettings.service');
+
+const indexRoutes = require('./routes/index.routes');
+const authRoutes = require('./routes/auth.routes');
+const adminRoutes = require('./routes/admin.routes');
+const facultyRoutes = require('./routes/faculty.routes');
+const studentRoutes = require('./routes/student.routes');
+
+const app = express();
+
+// Trust proxy when behind nginx/render/heroku in production
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
+// Security headers
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+      },
+    },
+  })
+);
+
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
+
+// View engine
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.use(expressLayouts);
+app.set('layout', 'layouts/main');
+
+// Body parsers & static assets
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+app.use(express.json({ limit: '2mb' }));
+app.use(methodOverride('_method'));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Session configuration
+const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/gvhss_koyilandy';
+const sessionConfig = {
+  name: 'gvhss.sid',
+  secret: process.env.SESSION_SECRET || 'dev-only-secret-change-me',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 1000 * 60 * 60 * 24, // 24 hours
+  },
+};
+
+if (process.env.NODE_ENV !== 'test') {
+  sessionConfig.store = MongoStore.create({
+    mongoUrl: mongoUri,
+    collectionName: 'sessions',
+    ttl: 60 * 60 * 24,
+  });
+}
+
+app.use(session(sessionConfig));
+app.use(flash());
+
+// Template globals
+app.use(async (req, res, next) => {
+  res.locals.currentPath = req.path;
+  res.locals.flashSuccess = req.flash('success');
+  res.locals.flashError = req.flash('error');
+  res.locals.flashInfo = req.flash('info');
+  res.locals.helpers = helpers;
+  res.locals.constants = constants;
+  res.locals.schoolName = 'GVHSS Koyilandy';
+  res.locals.dashboardPath = '/';
+  const siteSettings = await getSiteSettings();
+  res.locals.siteSettings = siteSettings;
+  res.locals.schoolName = siteSettings.schoolName || 'GVHSS Koyilandy';
+  next();
+});
+
+app.use(ensureCsrfToken);
+app.use(attachUser);
+app.use(globalCsrfProtection);
+
+// Routes
+app.use('/', indexRoutes);
+app.use('/', authRoutes);
+app.use('/admin', adminRoutes);
+app.use('/faculty', facultyRoutes);
+app.use('/student', studentRoutes);
+
+// 404 & Error handlers
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+module.exports = app;

@@ -1,0 +1,32 @@
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="/admin/dashboard" class="brand">
+      <span class="brand-crest">GV</span>
+      <span class="brand-text">
+        <span class="brand-name">GVHSS Koyilandy</span>
+        <span class="brand-sub">Administration Portal</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">&#9776;</button>
+
+    <ul class="nav-links" data-nav-links>
+      <li><a href="/admin/dashboard" class="<%= currentPath === '/admin/dashboard' ? 'active' : '' %>">Dashboard</a></li>
+      <li><a href="/admin/students" class="<%= currentPath.startsWith('/admin/students') ? 'active' : '' %>">Students</a></li>
+      <li><a href="/admin/faculty" class="<%= currentPath.startsWith('/admin/faculty') ? 'active' : '' %>">Faculty</a></li>
+      <li><a href="/admin/classes" class="<%= currentPath.startsWith('/admin/classes') ? 'active' : '' %>">Classes</a></li>
+      <li><a href="/admin/timetable" class="<%= currentPath.startsWith('/admin/timetable') ? 'active' : '' %>">Timetable</a></li>
+      <li><a href="/admin/requests" class="<%= currentPath.startsWith('/admin/requests') ? 'active' : '' %>">Requests</a></li>
+      <li><a href="/admin/events" class="<%= currentPath.startsWith('/admin/events') ? 'active' : '' %>">Events</a></li>
+      <li><a href="/admin/slides" class="<%= currentPath.startsWith('/admin/slides') ? 'active' : '' %>">Slides</a></li>
+      <li><a href="/admin/site-settings" class="<%= currentPath.startsWith('/admin/site-settings') ? 'active' : '' %>">Site Settings</a></li>
+      <li><a href="/" title="Preview public website">View Site</a></li>
+      <li>
+        <form action="/logout" method="POST" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="nav-btn-link">Logout</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</header>

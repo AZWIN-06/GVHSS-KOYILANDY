@@ -1,0 +1,83 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Students</h1>
+      <p><%= pagination.total %> student(s) in the directory</p>
+    </div>
+    <a href="/admin/students/new" class="btn btn-primary">+ Add Student</a>
+  </div>
+</div>
+
+<div class="container">
+  <form method="GET" action="/admin/students" class="filter-bar">
+    <input type="search" name="q" value="<%= search %>" placeholder="Search name, admission no, email…">
+    <select name="classId">
+      <option value="">All Classes</option>
+      <% classes.forEach((c) => { %>
+        <option value="<%= c._id %>" <%= String(classFilter) === String(c._id) ? 'selected' : '' %>>
+          <%= c.standard %> - <%= c.division %> (<%= c.academicYear %>)
+        </option>
+      <% }) %>
+    </select>
+    <button type="submit" class="btn btn-outline">Filter</button>
+    <% if (search || classFilter) { %>
+      <a href="/admin/students" class="btn btn-outline">Clear</a>
+    <% } %>
+  </form>
+
+  <div class="card">
+    <% if (students && students.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Admission No</th>
+              <th>Name</th>
+              <th>Class</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% students.forEach((s) => { %>
+              <tr>
+                <td><strong><%= s.admissionNo %></strong></td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:0.6rem;">
+                    <% if (s.photo) { %>
+                      <img src="<%= s.photo %>" alt="" class="avatar avatar-sm">
+                    <% } else { %>
+                      <span class="avatar avatar-sm"><%= s.name.charAt(0).toUpperCase() %></span>
+                    <% } %>
+                    <span><%= s.name %></span>
+                  </div>
+                </td>
+                <td><%= s.class ? `${s.class.standard} - ${s.class.division}` : '—' %></td>
+                <td class="text-sm"><%= s.email %></td>
+                <td class="text-sm"><%= s.phone || '—' %></td>
+                <td class="text-right">
+                  <div class="btn-group" style="justify-content:flex-end;">
+                    <a href="/admin/students/<%= s._id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+                    <form action="/admin/students/<%= s._id %>/delete" method="POST" class="inline-form" data-confirm="Delete student '<%= s.name %>' and their login account?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No students found</h3>
+        <p>Add your first student or adjust your search filters.</p>
+        <a href="/admin/students/new" class="btn btn-primary btn-sm">+ Add Student</a>
+      </div>
+    <% } %>
+  </div>
+
+  <%- include('../../partials/pagination', { pagination, queryExtra: { q: search, classId: classFilter } }) %>
+</div>

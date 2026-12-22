@@ -1,0 +1,248 @@
+<%
+  const _site = (typeof siteSettings !== 'undefined' && siteSettings) ? siteSettings : {};
+  const _hero = _site.hero || {
+    image: '/images/school-campus.jpg',
+    badge: 'Koyilandy, Kozhikode',
+    title: 'Government Vocational Higher Secondary School, Koyilandy',
+    subtitle: 'Empowering students through strong academics, practical vocational education, and community spirit.',
+    buttonLabel: 'About Our School',
+    buttonUrl: '/about',
+  };
+  const _courses = Array.isArray(_site.courses)
+    ? [..._site.courses].sort((a, b) => (a.order || 0) - (b.order || 0))
+    : [];
+%>
+<% if (slides && slides.length > 0) { %>
+  <section class="hero-carousel" data-carousel>
+    <div class="carousel-track">
+      <% slides.forEach((slide, idx) => { %>
+        <div class="carousel-slide <%= idx === 0 ? 'active' : '' %>">
+          <img src="<%= slide.image %>" alt="<%= slide.title %>">
+          <div class="carousel-overlay">
+            <div class="container">
+              <span class="carousel-badge"><%= slide.type === 'achievement' ? 'Achievement' : 'Featured' %></span>
+              <% if (idx === 0) { %>
+                <h1 class="font-serif"><%= slide.title %></h1>
+              <% } else { %>
+                <h2 class="font-serif"><%= slide.title %></h2>
+              <% } %>
+              <% if (slide.caption) { %>
+                <p><%= slide.caption %></p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <% if (slides.length > 1) { %>
+      <button type="button" class="carousel-control carousel-prev" aria-label="Previous slide">&lsaquo;</button>
+      <button type="button" class="carousel-control carousel-next" aria-label="Next slide">&rsaquo;</button>
+      <div class="carousel-dots">
+        <% slides.forEach((_, idx) => { %>
+          <button type="button" class="carousel-dot <%= idx === 0 ? 'active' : '' %>" aria-label="Go to slide <%= idx + 1 %>"></button>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+<% } else { %>
+  <section class="hero-campus" style="background-image: url('<%= _hero.image || '/images/school-campus.jpg' %>');">
+    <div class="hero-campus-overlay">
+      <div class="container">
+        <% if (_hero.badge) { %>
+          <span class="carousel-badge"><%= _hero.badge %></span>
+        <% } %>
+        <h1 class="font-serif"><%= _hero.title %></h1>
+        <% if (_hero.subtitle) { %>
+          <p><%= _hero.subtitle %></p>
+        <% } %>
+        <% if (_hero.buttonLabel) { %>
+          <div class="btn-group">
+            <a href="<%= _hero.buttonUrl || '/about' %>" class="btn btn-gold btn-lg"><%= _hero.buttonLabel %></a>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif">Courses Offered</h2>
+        <p class="section-subtitle">Academic and vocational pathways from High School to Higher Secondary.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-3">
+      <% _courses.forEach((course) => { %>
+        <article class="card course-card">
+          <div class="card-body">
+            <span class="course-code"><%= course.code %></span>
+            <h3><%= course.title %></h3>
+            <p class="course-classes"><%= course.classes %></p>
+            <p class="text-muted text-sm"><%= course.summary %></p>
+            <div class="course-branches">
+              <% course.branches.forEach((branch) => { %>
+                <span class="branch-chip"><%= branch %></span>
+              <% }) %>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif">Latest News &amp; Achievements</h2>
+        <p class="section-subtitle">Highlights, student milestones, and recent updates from our campus.</p>
+      </div>
+      <a href="/events" class="btn btn-outline">View All Updates &rarr;</a>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Achievements</h3>
+          <span class="badge badge-achievement">Pride of GVHSS</span>
+        </div>
+        <div class="card-body">
+          <% const achievementList = typeof achievements !== 'undefined' && Array.isArray(achievements) ? achievements : []; %>
+          <% if (achievementList.length > 0) { %>
+            <ul class="highlight-list">
+              <% achievementList.forEach((item) => { %>
+                <li class="highlight-item">
+                  <% if (item.image) { %>
+                    <img src="<%= item.image %>" alt="<%= item.title %>" class="highlight-thumb">
+                  <% } %>
+                  <div>
+                    <strong><%= item.title %></strong>
+                    <% if (item.caption) { %>
+                      <p class="text-sm text-muted mb-0"><%= item.caption %></p>
+                    <% } %>
+                  </div>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <p class="text-muted text-sm mb-0">
+              Achievements uploaded by the admin as <strong>Achievement</strong> slides will appear here automatically.
+            </p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Latest News</h3>
+          <span class="badge badge-info">Campus Updates</span>
+        </div>
+        <div class="card-body">
+          <% if (events && events.length > 0) { %>
+            <ul class="highlight-list">
+              <% events.slice(0, 4).forEach((item) => { %>
+                <li class="highlight-item">
+                  <div class="news-date-box">
+                    <% const d = item.dateTime ? new Date(item.dateTime) : null; %>
+                    <% const validDate = d && !Number.isNaN(d.getTime()); %>
+                    <span class="news-day"><%= validDate ? d.toLocaleDateString('en-IN', { day: '2-digit' }) : '--' %></span>
+                    <span class="news-mon"><%= validDate ? d.toLocaleDateString('en-IN', { month: 'short' }) : '---' %></span>
+                  </div>
+                  <div>
+                    <a href="/events/<%= item._id %>"><strong><%= item.title %></strong></a>
+                    <p class="text-sm text-muted mb-0"><%= item.venue %></p>
+                  </div>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <p class="text-muted text-sm mb-0">
+              No recent news posted yet. Published events and notices will be listed here.
+            </p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif">Events &amp; Announcements</h2>
+        <p class="section-subtitle">Latest campus programmes, competitions, and academic notices.</p>
+      </div>
+      <a href="/events" class="btn btn-outline">View All Events &rarr;</a>
+    </div>
+
+    <% if (events && events.length > 0) { %>
+      <div class="grid grid-3">
+        <% events.forEach((event) => { %>
+          <article class="card event-card">
+            <% if (event.image) { %>
+              <img src="<%= event.image %>" alt="<%= event.title %>" class="event-card-img">
+            <% } else { %>
+              <div class="event-card-placeholder">GVHSS Event</div>
+            <% } %>
+            <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+              <div class="event-meta">
+                <span>&#128197; <%= helpers.formatDate(event.dateTime) %></span>
+                <span>&#128205; <%= event.venue %></span>
+              </div>
+              <h3><%= event.title %></h3>
+              <p><%= (event.description || '').length > 125 ? event.description.slice(0, 125) + '…' : (event.description || '') %></p>
+              <a href="/events/<%= event._id %>" class="btn btn-outline btn-sm" style="align-self:flex-start;">Read More &rarr;</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="card">
+        <div class="empty-state">
+          <h3>No published events yet</h3>
+          <p>Check back soon for upcoming school events and celebrations.</p>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section" style="background: var(--surface); border-top: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif">School Portal Access</h2>
+        <p class="section-subtitle">Dedicated dashboards for administrators, faculty, and students.</p>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-body">
+          <h3>Students</h3>
+          <p class="text-muted text-sm">Check your personal profile, view daily attendance and overall percentage, and request corrections to your school record.</p>
+          <a href="/login" class="btn btn-primary btn-sm">Student Login</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h3>Faculty</h3>
+          <p class="text-muted text-sm">View your weekly timetable, manage attendance for your assigned class, and keep your faculty profile accurate.</p>
+          <a href="/login" class="btn btn-primary btn-sm">Faculty Login</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h3>Administration</h3>
+          <p class="text-muted text-sm">Manage students, faculty, classrooms, timetables, change requests, events, and homepage carousel slides from one place.</p>
+          <a href="/login" class="btn btn-gold btn-sm">Admin Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

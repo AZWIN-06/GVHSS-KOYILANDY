@@ -1,0 +1,96 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Faculty</h1>
+      <p><%= pagination.total %> faculty member(s)</p>
+    </div>
+    <a href="/admin/faculty/new" class="btn btn-primary">+ Add Faculty</a>
+  </div>
+</div>
+
+<div class="container">
+  <form method="GET" action="/admin/faculty" class="filter-bar">
+    <input type="search" name="q" value="<%= search %>" placeholder="Search name, email, role, subject…">
+    <select name="wing">
+      <option value="">All Wings</option>
+      <% (typeof wings !== 'undefined' ? wings : []).forEach((w) => { %>
+        <option value="<%= w.code %>" <%= (typeof wingFilter !== 'undefined' && wingFilter === w.code) ? 'selected' : '' %>><%= w.label %></option>
+      <% }) %>
+    </select>
+    <button type="submit" class="btn btn-outline">Filter</button>
+    <% if (search || (typeof wingFilter !== 'undefined' && wingFilter)) { %>
+      <a href="/admin/faculty" class="btn btn-outline">Clear</a>
+    <% } %>
+  </form>
+
+  <div class="card">
+    <% if (facultyList && facultyList.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Wing</th>
+              <th>Role</th>
+              <th>Subjects</th>
+              <th>Class Teacher Of</th>
+              <th>Email</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% facultyList.forEach((f) => { %>
+              <tr>
+                <td>
+                  <div style="display:flex; align-items:center; gap:0.6rem;">
+                    <% if (f.photo) { %>
+                      <img src="<%= f.photo %>" alt="" class="avatar avatar-sm">
+                    <% } else { %>
+                      <span class="avatar avatar-sm"><%= f.name.charAt(0).toUpperCase() %></span>
+                    <% } %>
+                    <strong><%= f.name %></strong>
+                  </div>
+                </td>
+                <td>
+                  <% if (f.wing) { %>
+                    <span class="badge badge-info"><%= f.wing %></span>
+                  <% } else { %>
+                    <span class="badge badge-warning">Unassigned</span>
+                  <% } %>
+                </td>
+                <td class="text-sm"><%= f.role || 'Teacher' %></td>
+                <td class="text-sm"><%= f.subjects && f.subjects.length ? f.subjects.join(', ') : '—' %></td>
+                <td>
+                  <% if (f.classTeacherOf) { %>
+                    <span class="badge badge-info"><%= f.classTeacherOf.standard %> - <%= f.classTeacherOf.division %></span>
+                  <% } else { %>
+                    <span class="text-muted text-sm">—</span>
+                  <% } %>
+                </td>
+                <td class="text-sm"><%= f.email %></td>
+                <td class="text-right">
+                  <div class="btn-group" style="justify-content:flex-end;">
+                    <a href="/admin/timetable/faculty/<%= f._id %>" class="btn btn-sm btn-outline">Timetable</a>
+                    <a href="/admin/faculty/<%= f._id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+                    <form action="/admin/faculty/<%= f._id %>/delete" method="POST" class="inline-form" data-confirm="Delete faculty '<%= f.name %>' and their login account?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No faculty members found</h3>
+        <p>Add teachers and staff to get started.</p>
+        <a href="/admin/faculty/new" class="btn btn-primary btn-sm">+ Add Faculty</a>
+      </div>
+    <% } %>
+  </div>
+
+  <%- include('../../partials/pagination', { pagination, queryExtra: { q: search, wing: typeof wingFilter !== 'undefined' ? wingFilter : '' } }) %>
+</div>

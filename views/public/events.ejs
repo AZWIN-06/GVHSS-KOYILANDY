@@ -1,0 +1,38 @@
+<div class="page-header">
+  <div class="container">
+    <h1 class="font-serif">Events &amp; Announcements</h1>
+    <p>Programmes, celebrations, and notices from GVHSS Koyilandy.</p>
+  </div>
+</div>
+
+<div class="container">
+  <% if (events && events.length > 0) { %>
+    <div class="grid grid-3">
+      <% events.forEach((event) => { %>
+        <article class="card event-card">
+          <% if (event.image) { %>
+            <img src="<%= event.image %>" alt="<%= event.title %>" class="event-card-img">
+          <% } else { %>
+            <div class="event-card-placeholder">GVHSS Event</div>
+          <% } %>
+          <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+            <div class="event-meta">
+              <span>&#128197; <%= helpers.formatDateTime(event.dateTime) %></span>
+              <span>&#128205; <%= event.venue %></span>
+            </div>
+            <h3><%= event.title %></h3>
+            <p><%= event.description.length > 140 ? event.description.slice(0, 140) + '…' : event.description %></p>
+            <a href="/events/<%= event._id %>" class="btn btn-primary btn-sm" style="align-self:flex-start;">View Details</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="card">
+      <div class="empty-state">
+        <h3>No published events yet</h3>
+        <p>Please check back later for updates from the school office.</p>
+      </div>
+    </div>
+  <% } %>
+</div>

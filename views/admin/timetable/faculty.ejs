@@ -1,0 +1,140 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>
+        Timetable: <%= faculty.name %>
+        <% if (faculty.wing) { %>
+          <span class="badge badge-info" style="vertical-align:middle; margin-left:0.4rem;"><%= faculty.wing %></span>
+        <% } else { %>
+          <span class="badge badge-warning" style="vertical-align:middle; margin-left:0.4rem;">Wing Unassigned</span>
+        <% } %>
+      </h1>
+      <p><%= faculty.role || 'Faculty' %><% if (faculty.subjects && faculty.subjects.length) { %> &bull; <%= faculty.subjects.join(', ') %><% } %></p>
+    </div>
+    <a href="/admin/timetable<%= faculty.wing ? '?wing=' + faculty.wing : '' %>" class="btn btn-outline btn-sm">&larr; Back to <%= faculty.wing || 'Timetables' %></a>
+  </div>
+</div>
+
+<div class="container">
+  <% if (!faculty.wing) { %>
+    <div class="alert alert-warning">
+      <span>This faculty member is not assigned to a wing yet. <a href="/admin/faculty/<%= faculty._id %>/edit"><strong>Assign HS, HSS, or VHSE</strong></a> to enforce strict wing separation on their timetable.</span>
+    </div>
+  <% } %>
+
+  <div class="card mb-3">
+    <div class="card-header">
+      <h3>Add Period Slot</h3>
+      <span class="text-sm text-muted">One period per hour per teacher &bull; Wing-locked (<%= faculty.wing || 'Unassigned' %>)</span>
+    </div>
+    <div class="card-body">
+      <% if (classes && classes.length > 0) { %>
+        <form action="/admin/timetable/faculty/<%= faculty._id %>" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="form-group">
+              <label for="day">Day <span class="req">*</span></label>
+              <select id="day" name="day" required>
+                <% days.forEach((d) => { %><option value="<%= d %>"><%= d %></option><% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="period">Period <span class="req">*</span></label>
+              <select id="period" name="period" required data-period-select>
+                <% periods.forEach((p) => { %>
+                  <option value="<%= p.number %>" data-start="<%= p.startTime %>" data-end="<%= p.endTime %>">
+                    <%= p.label %> (<%= p.startTime %>–<%= p.endTime %>)
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="class">Class (<%= faculty.wing || 'All' %>) <span class="req">*</span></label>
+              <select id="class" name="class" required>
+                <option value="">— Select Class —</option>
+                <% classes.forEach((c) => { %>
+                  <option value="<%= c._id %>">
+                    <%= c.wing ? `[${c.wing}] ` : '' %><%= c.standard %> - <%= c.division %> (<%= c.academicYear %>)
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="subject">Subject <span class="req">*</span></label>
+              <input type="text" id="subject" name="subject" required placeholder="e.g. Physics" value="<%= faculty.subjects && faculty.subjects[0] ? faculty.subjects[0] : '' %>">
+            </div>
+
+            <div class="form-group">
+              <label for="startTime">Start Time <span class="req">*</span></label>
+              <input type="time" id="startTime" name="startTime" required data-period-start value="<%= periods[0].startTime %>">
+            </div>
+
+            <div class="form-group">
+              <label for="endTime">End Time <span class="req">*</span></label>
+              <input type="time" id="endTime" name="endTime" required data-period-end value="<%= periods[0].endTime %>">
+            </div>
+          </div>
+
+          <div class="mt-2" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+            <span class="text-sm text-muted">To change an existing hour, click <strong>Remove</strong> on that slot in the grid first.</span>
+            <button type="submit" class="btn btn-primary">Add Period Slot</button>
+          </div>
+        </form>
+      <% } else { %>
+        <p class="text-muted mb-0">
+          No <strong><%= faculty.wing || '' %></strong> classes exist yet. Please <a href="/admin/classes/new">create a <%= faculty.wing || '' %> class</a> first.
+        </p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Weekly Grid</h3>
+      <span class="badge badge-info"><%= entries.length %> period(s) assigned</span>
+    </div>
+    <div class="table-wrap">
+      <table class="timetable-grid">
+        <thead>
+          <tr>
+            <th class="day-col">Day</th>
+            <% periods.forEach((p) => { %>
+              <th>
+                <%= p.label %>
+                <div style="font-weight:400; font-size:0.7rem; text-transform:none;"><%= p.startTime %>–<%= p.endTime %></div>
+              </th>
+            <% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% days.forEach((day) => { %>
+            <tr>
+              <td class="day-col"><%= day %></td>
+              <% periods.forEach((p) => { %>
+                <% const cell = grid[day][p.number]; %>
+                <td>
+                  <% if (cell) { %>
+                    <div class="tt-cell">
+                      <div class="tt-subject"><%= cell.subject %></div>
+                      <div class="tt-class"><%= cell.class ? `${cell.class.standard} - ${cell.class.division}` : '—' %></div>
+                      <div class="tt-time"><%= cell.startTime %>–<%= cell.endTime %></div>
+                      <form action="/admin/timetable/faculty/<%= faculty._id %>/entry/<%= cell._id %>/delete" method="POST" class="mt-1" data-confirm="Remove this period slot?">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn btn-sm btn-outline" style="padding:0.15rem 0.45rem; font-size:0.72rem; color:var(--danger); border-color:#fecaca;">Remove</button>
+                      </form>
+                    </div>
+                  <% } else { %>
+                    <div class="tt-empty">—</div>
+                  <% } %>
+                </td>
+              <% }) %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

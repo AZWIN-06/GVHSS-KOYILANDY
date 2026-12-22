@@ -1,0 +1,107 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div class="profile-header">
+      <% if (faculty.photo) { %>
+        <img src="<%= faculty.photo %>" alt="<%= faculty.name %>" class="avatar" style="width:62px; height:62px;">
+      <% } else { %>
+        <span class="avatar" style="width:62px; height:62px; font-size:1.35rem;"><%= faculty.name.charAt(0).toUpperCase() %></span>
+      <% } %>
+      <div>
+        <h1>Welcome, <%= faculty.name %></h1>
+        <p><%= faculty.role || 'Faculty Member' %><% if (faculty.classTeacherOf) { %> &bull; Class Teacher of <strong><%= faculty.classTeacherOf.standard %> - <%= faculty.classTeacherOf.division %></strong><% } %></p>
+      </div>
+    </div>
+    <div class="btn-group">
+      <% if (faculty.classTeacherOf) { %>
+        <a href="/faculty/attendance/<%= faculty.classTeacherOf._id %>" class="btn btn-gold btn-sm">Mark Attendance</a>
+      <% } %>
+      <a href="/faculty/timetable" class="btn btn-outline btn-sm">Full Timetable</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid grid-3 mb-3">
+    <div class="stat-card info">
+      <span class="stat-label">Weekly Periods</span>
+      <span class="stat-value"><%= totalClassesCount %></span>
+      <span class="stat-meta"><a href="/faculty/timetable">View timetable &rarr;</a></span>
+    </div>
+    <div class="stat-card success">
+      <span class="stat-label">Class Teacher Role</span>
+      <span class="stat-value" style="font-size:1.45rem;">
+        <%= faculty.classTeacherOf ? `${faculty.classTeacherOf.standard} - ${faculty.classTeacherOf.division}` : 'None' %>
+      </span>
+      <span class="stat-meta">
+        <% if (faculty.classTeacherOf) { %>
+          <%= classStudentCount %> students &bull; <a href="/faculty/attendance/<%= faculty.classTeacherOf._id %>">Attendance &rarr;</a>
+        <% } else { %>
+          Not assigned to a class
+        <% } %>
+      </span>
+    </div>
+    <div class="stat-card warning">
+      <span class="stat-label">Pending Requests</span>
+      <span class="stat-value"><%= pendingRequestsCount %></span>
+      <span class="stat-meta"><a href="/faculty/requests">Manage requests &rarr;</a></span>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h3><%= activeDay %> Schedule</h3>
+        <a href="/faculty/timetable" class="btn btn-outline btn-sm">Weekly Grid</a>
+      </div>
+      <% if (todaySchedule && todaySchedule.length > 0) { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Time</th>
+                <th>Class</th>
+                <th>Subject</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% todaySchedule.forEach((slot) => { %>
+                <tr>
+                  <td><strong>Period <%= slot.period %></strong></td>
+                  <td class="text-sm text-muted"><%= slot.startTime %>–<%= slot.endTime %></td>
+                  <td><%= slot.class ? `${slot.class.standard} - ${slot.class.division}` : '—' %></td>
+                  <td><%= slot.subject %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p class="mb-0">No periods scheduled for <%= activeDay %>.</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Upcoming Events</h3>
+        <a href="/events" class="btn btn-outline btn-sm">All Events</a>
+      </div>
+      <% if (upcomingEvents && upcomingEvents.length > 0) { %>
+        <div class="card-body">
+          <% upcomingEvents.forEach((e, idx) => { %>
+            <div style="<%= idx > 0 ? 'border-top:1px solid var(--border); padding-top:0.75rem; margin-top:0.75rem;' : '' %>">
+              <a href="/events/<%= e._id %>"><strong><%= e.title %></strong></a>
+              <div class="text-sm text-muted"><%= helpers.formatDate(e.dateTime) %> &bull; <%= e.venue %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p class="mb-0">No upcoming events posted.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

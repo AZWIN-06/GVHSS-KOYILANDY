@@ -1,0 +1,77 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Classes</h1>
+      <p><%= classes.length %> classroom division(s)</p>
+    </div>
+    <a href="/admin/classes/new" class="btn btn-primary">+ Add Class</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="btn-group mb-2">
+    <a href="/admin/classes" class="btn btn-sm <%= !(typeof wingFilter !== 'undefined' && wingFilter) ? 'btn-primary' : 'btn-outline' %>">All Wings</a>
+    <% (typeof wings !== 'undefined' ? wings : []).forEach((w) => { %>
+      <a href="/admin/classes?wing=<%= w.code %>" class="btn btn-sm <%= (typeof wingFilter !== 'undefined' && wingFilter === w.code) ? 'btn-primary' : 'btn-outline' %>"><%= w.label %></a>
+    <% }) %>
+  </div>
+
+  <div class="card">
+    <% if (classes && classes.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Wing</th>
+              <th>Class</th>
+              <th>Academic Year</th>
+              <th>Class Teacher</th>
+              <th>Students</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% classes.forEach((c) => { %>
+              <tr>
+                <td>
+                  <% if (c.wing) { %>
+                    <span class="badge badge-info"><%= c.wing %></span>
+                  <% } else { %>
+                    <span class="badge badge-warning">Unassigned</span>
+                  <% } %>
+                </td>
+                <td><strong><%= c.standard %> - <%= c.division %></strong></td>
+                <td><%= c.academicYear %></td>
+                <td>
+                  <% if (c.classTeacher) { %>
+                    <%= c.classTeacher.name %>
+                    <div class="text-sm text-muted"><%= c.classTeacher.email %></div>
+                  <% } else { %>
+                    <span class="text-muted">Unassigned</span>
+                  <% } %>
+                </td>
+                <td><span class="badge badge-neutral"><%= c.studentCount %> students</span></td>
+                <td class="text-right">
+                  <div class="btn-group" style="justify-content:flex-end;">
+                    <a href="/admin/students?classId=<%= c._id %>" class="btn btn-sm btn-outline">Students</a>
+                    <a href="/admin/classes/<%= c._id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+                    <form action="/admin/classes/<%= c._id %>/delete" method="POST" class="inline-form" data-confirm="Delete class '<%= c.standard %> - <%= c.division %>'?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No classes created yet</h3>
+        <p>Create classrooms before assigning students, teachers, and timetables.</p>
+        <a href="/admin/classes/new" class="btn btn-primary btn-sm">+ Add Class</a>
+      </div>
+    <% } %>
+  </div>
+</div>

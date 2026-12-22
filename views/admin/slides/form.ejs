@@ -1,0 +1,79 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1><%= mode === 'edit' ? 'Edit Carousel Slide' : 'Add Carousel Slide' %></h1>
+      <p>Use wide landscape images (e.g., 1600×600) for best display.</p>
+    </div>
+    <a href="/admin/slides" class="btn btn-outline btn-sm">&larr; Back to Slides</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error">
+      <ul>
+        <% errors.forEach((e) => { %><li><%= e.msg %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-body">
+      <form
+        action="<%= mode === 'edit' ? `/admin/slides/${slide._id}` : '/admin/slides' %>"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="title">Slide Title <span class="req">*</span></label>
+            <input type="text" id="title" name="title" value="<%= slide.title || '' %>" required>
+          </div>
+
+          <div class="form-group full">
+            <label for="caption">Caption (optional)</label>
+            <input type="text" id="caption" name="caption" value="<%= slide.caption || '' %>" placeholder="Short supporting line displayed under the title">
+          </div>
+
+          <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" name="type">
+              <% slideTypes.forEach((t) => { %>
+                <option value="<%= t %>" <%= slide.type === t ? 'selected' : '' %>><%= t === 'achievement' ? 'Achievement' : 'General' %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="order">Display Order</label>
+            <input type="number" id="order" name="order" min="0" value="<%= slide.order !== undefined ? slide.order : 0 %>">
+          </div>
+
+          <div class="form-group full">
+            <label for="image">Slide Image <%= mode === 'create' ? '*' : '(leave empty to keep current)' %></label>
+            <input type="file" id="image" name="image" accept="image/*" <%= mode === 'create' ? 'required' : '' %>>
+            <% if (mode === 'edit' && slide.image) { %>
+              <div class="mt-1">
+                <img src="<%= slide.image %>" alt="Current slide" style="max-height:150px; border-radius:6px; border:1px solid var(--border);">
+              </div>
+            <% } %>
+          </div>
+
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" name="isActive" <%= slide.isActive ? 'checked' : '' %>>
+              <span>Active (show on homepage carousel)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-group mt-3">
+          <button type="submit" class="btn btn-primary"><%= mode === 'edit' ? 'Save Changes' : 'Upload Slide' %></button>
+          <a href="/admin/slides" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

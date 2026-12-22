@@ -1,0 +1,49 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>My Weekly Timetable</h1>
+      <p>Read-only view managed by the school administration &bull; <%= totalPeriods %> period(s) assigned</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="table-wrap">
+      <table class="timetable-grid">
+        <thead>
+          <tr>
+            <th class="day-col">Day</th>
+            <% periods.forEach((p) => { %>
+              <th>
+                <%= p.label %>
+                <div style="font-weight:400; font-size:0.7rem; text-transform:none;"><%= p.startTime %>–<%= p.endTime %></div>
+              </th>
+            <% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% days.forEach((day) => { %>
+            <tr>
+              <td class="day-col"><%= day %></td>
+              <% periods.forEach((p) => { %>
+                <% const cell = grid[day][p.number]; %>
+                <td>
+                  <% if (cell) { %>
+                    <div class="tt-cell">
+                      <div class="tt-subject"><%= cell.subject %></div>
+                      <div class="tt-class"><%= cell.class ? `${cell.class.standard} - ${cell.class.division}` : '—' %></div>
+                      <div class="tt-time"><%= cell.startTime %>–<%= cell.endTime %></div>
+                    </div>
+                  <% } else { %>
+                    <div class="tt-empty">—</div>
+                  <% } %>
+                </td>
+              <% }) %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

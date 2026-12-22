@@ -1,0 +1,93 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Timetable Management</h1>
+      <p>Separate timetables for <strong>HS</strong>, <strong>HSS</strong>, and <strong>VHSE</strong> wings — teachers are strictly isolated per wing.</p>
+    </div>
+    <a href="/admin/faculty/new" class="btn btn-outline btn-sm">+ Add Faculty</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="btn-group mb-2">
+    <% wings.forEach((w) => { %>
+      <a href="/admin/timetable?wing=<%= w.code %>" class="btn btn-sm <%= activeWing === w.code ? 'btn-primary' : 'btn-outline' %>">
+        <%= w.label %> (<%= wingCounts[w.code] || 0 %>)
+      </a>
+    <% }) %>
+    <% if (wingCounts.UNASSIGNED > 0 || activeWing === 'UNASSIGNED') { %>
+      <a href="/admin/timetable?wing=UNASSIGNED" class="btn btn-sm <%= activeWing === 'UNASSIGNED' ? 'btn-gold' : 'btn-outline' %>">
+        Unassigned (<%= wingCounts.UNASSIGNED %>)
+      </a>
+    <% } %>
+  </div>
+
+  <% if (activeWing === 'UNASSIGNED') { %>
+    <div class="alert alert-warning">
+      <span>These faculty members do not have a wing assigned yet. Click <strong>Assign Wing</strong> on each teacher to place them under HS, HSS, or VHSE.</span>
+    </div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>
+        <% const activeWingObj = wings.find((w) => w.code === activeWing); %>
+        <%= activeWingObj ? activeWingObj.label : 'Unassigned Wing' %> — Faculty Timetables
+      </h3>
+      <span class="badge badge-info"><%= facultyList.length %> teacher(s)</span>
+    </div>
+
+    <% if (facultyList && facultyList.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Faculty Member</th>
+              <th>Wing</th>
+              <th>Role</th>
+              <th>Subjects</th>
+              <th>Periods Assigned</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% facultyList.forEach((f) => { %>
+              <tr>
+                <td>
+                  <strong><%= f.name %></strong>
+                  <% if (f.classTeacherOf) { %>
+                    <div class="text-sm text-muted">Class Teacher: <%= f.classTeacherOf.standard %> - <%= f.classTeacherOf.division %></div>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (f.wing) { %>
+                    <span class="badge badge-info"><%= f.wing %></span>
+                  <% } else { %>
+                    <span class="badge badge-warning">Unassigned</span>
+                  <% } %>
+                </td>
+                <td class="text-sm"><%= f.role || 'Teacher' %></td>
+                <td class="text-sm"><%= f.subjects && f.subjects.length ? f.subjects.join(', ') : '—' %></td>
+                <td><span class="badge <%= f.periodsAssigned > 0 ? 'badge-success' : 'badge-neutral' %>"><%= f.periodsAssigned %> / week</span></td>
+                <td class="text-right">
+                  <div class="btn-group" style="justify-content:flex-end;">
+                    <% if (!f.wing) { %>
+                      <a href="/admin/faculty/<%= f._id %>/edit" class="btn btn-sm btn-gold">Assign Wing</a>
+                    <% } %>
+                    <a href="/admin/timetable/faculty/<%= f._id %>" class="btn btn-sm btn-primary">Edit Timetable</a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h3>No faculty members in <%= activeWingObj ? activeWingObj.label : 'this section' %></h3>
+        <p>Add a teacher and choose <strong><%= activeWing === 'UNASSIGNED' ? 'HS, HSS, or VHSE' : activeWing %></strong> as their wing.</p>
+        <a href="/admin/faculty/new" class="btn btn-primary btn-sm">+ Add Faculty</a>
+      </div>
+    <% } %>
+  </div>
+</div>

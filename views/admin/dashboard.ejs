@@ -1,0 +1,131 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Signed in as <%= currentUser.email %></p>
+    </div>
+    <div class="btn-group">
+      <a href="/admin/students/new" class="btn btn-primary btn-sm">+ Add Student</a>
+      <a href="/admin/faculty/new" class="btn btn-outline btn-sm">+ Add Faculty</a>
+      <a href="/admin/events/new" class="btn btn-gold btn-sm">+ New Event</a>
+      <a href="/admin/site-settings" class="btn btn-outline btn-sm">Edit Public Site</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid grid-3 mb-3">
+    <a href="/admin/students" class="stat-card">
+      <span class="stat-label">Students</span>
+      <span class="stat-value"><%= stats.studentCount %></span>
+      <span class="stat-meta">Manage student profiles &amp; logins</span>
+    </a>
+    <a href="/admin/faculty" class="stat-card info">
+      <span class="stat-label">Faculty</span>
+      <span class="stat-value"><%= stats.facultyCount %></span>
+      <span class="stat-meta">Manage teachers &amp; assignments</span>
+    </a>
+    <a href="/admin/classes" class="stat-card success">
+      <span class="stat-label">Classrooms</span>
+      <span class="stat-value"><%= stats.classCount %></span>
+      <span class="stat-meta">Standards, divisions &amp; class teachers</span>
+    </a>
+    <a href="/admin/requests" class="stat-card warning">
+      <span class="stat-label">Pending Requests</span>
+      <span class="stat-value"><%= stats.pendingRequestsCount %></span>
+      <span class="stat-meta">Awaiting admin review</span>
+    </a>
+    <a href="/admin/events" class="stat-card gold">
+      <span class="stat-label">Published Events</span>
+      <span class="stat-value"><%= stats.publishedEventsCount %></span>
+      <span class="stat-meta">Visible on the public website</span>
+    </a>
+    <a href="/admin/slides" class="stat-card">
+      <span class="stat-label">Active Slides</span>
+      <span class="stat-value"><%= stats.activeSlidesCount %></span>
+      <span class="stat-meta">Homepage carousel banners</span>
+    </a>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h3>Pending Change Requests</h3>
+        <a href="/admin/requests" class="btn btn-outline btn-sm">View Queue</a>
+      </div>
+      <% if (recentRequests && recentRequests.length > 0) { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Requester</th>
+                <th>Field</th>
+                <th>Requested</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentRequests.forEach((r) => { %>
+                <tr>
+                  <td>
+                    <strong><%= r.requesterId ? r.requesterId.name : 'Unknown' %></strong>
+                    <div class="text-sm text-muted"><%= r.requesterType %></div>
+                  </td>
+                  <td><%= r.field %></td>
+                  <td><%= r.requestedValue.length > 28 ? r.requestedValue.slice(0, 28) + '…' : r.requestedValue %></td>
+                  <td class="text-right">
+                    <a href="/admin/requests/<%= r._id %>" class="btn btn-sm btn-primary">Review</a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p class="mb-0">No pending change requests right now.</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Upcoming Events</h3>
+        <a href="/admin/events" class="btn btn-outline btn-sm">Manage</a>
+      </div>
+      <% if (upcomingEvents && upcomingEvents.length > 0) { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% upcomingEvents.forEach((e) => { %>
+                <tr>
+                  <td>
+                    <a href="/admin/events/<%= e._id %>/edit"><strong><%= e.title %></strong></a>
+                    <div class="text-sm text-muted"><%= e.venue %></div>
+                  </td>
+                  <td class="text-sm"><%= helpers.formatDate(e.dateTime) %></td>
+                  <td>
+                    <span class="badge <%= e.isPublished ? 'badge-success' : 'badge-neutral' %>">
+                      <%= e.isPublished ? 'Published' : 'Draft' %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p class="mb-0">No upcoming events scheduled.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
