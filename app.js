@@ -59,6 +59,11 @@ app.use(express.json({ limit: '2mb' }));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Lightweight health check for cloud hosts (Render) — bypasses session/DB overhead
+app.get('/healthz', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 // Session configuration
 const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/gvhss_koyilandy';
 const sessionConfig = {

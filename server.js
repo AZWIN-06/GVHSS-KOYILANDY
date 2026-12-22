@@ -7,8 +7,8 @@ const PORT = Number(process.env.PORT) || 3000;
 async function startServer() {
   try {
     await connectDB();
-    app.listen(PORT, () => {
-      console.log(`[Server] GVHSS Koyilandy portal running at http://localhost:${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`[Server] GVHSS Koyilandy portal running on port ${PORT}`);
       console.log(`[Server] Environment: ${process.env.NODE_ENV || 'development'}`);
     });
   } catch (err) {
