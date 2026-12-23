@@ -49,6 +49,15 @@ const officialItemSchema = new mongoose.Schema({
   order: { type: Number, default: 0 },
 });
 
+const developerItemSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 120 },
+  role: { type: String, required: true, trim: true, maxlength: 120 },
+  department: { type: String, trim: true, default: '', maxlength: 140 },
+  photo: { type: String, default: '' },
+  link: { type: String, trim: true, default: '', maxlength: 300 },
+  order: { type: Number, default: 0 },
+});
+
 const siteSettingsSchema = new mongoose.Schema(
   {
     key: {
@@ -109,7 +118,15 @@ const siteSettingsSchema = new mongoose.Schema(
       type: [officialItemSchema],
       default: [],
     },
+    developers: {
+      type: [developerItemSchema],
+      default: [],
+    },
     defaultsSeededV2: {
+      type: Boolean,
+      default: false,
+    },
+    defaultsSeededV3: {
       type: Boolean,
       default: false,
     },
@@ -130,7 +147,10 @@ const siteSettingsSchema = new mongoose.Schema(
           'Government Vocational Higher Secondary School, Koyilandy — nurturing academic excellence, vocational readiness, and community values in Kozhikode, Kerala.',
       },
       location: { type: String, default: 'Koyilandy, Kozhikode District, Kerala' },
-      developedBy: { type: String, default: 'KMCT CEETM NSS UNIT 713' },
+      developedBy: {
+        type: String,
+        default: 'Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713)',
+      },
     },
   },
   {

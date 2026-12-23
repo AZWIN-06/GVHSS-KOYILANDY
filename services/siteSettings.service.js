@@ -191,6 +191,35 @@ function buildDefaultOfficials() {
   ];
 }
 
+function buildDefaultDevelopers() {
+  return [
+    {
+      name: 'Update Developer Name',
+      role: 'Full-Stack Developer',
+      department: 'Technical Wing, NSS Unit No. 713',
+      photo: '/images/developer-placeholder.svg',
+      link: '',
+      order: 1,
+    },
+    {
+      name: 'Update Developer Name',
+      role: 'UI / UX & Frontend Developer',
+      department: 'Technical Wing, NSS Unit No. 713',
+      photo: '/images/developer-placeholder.svg',
+      link: '',
+      order: 2,
+    },
+    {
+      name: 'Update Developer Name',
+      role: 'Database & Cloud Deployment',
+      department: 'Technical Wing, NSS Unit No. 713',
+      photo: '/images/developer-placeholder.svg',
+      link: '',
+      order: 3,
+    },
+  ];
+}
+
 function buildDefaultSettingsData() {
   return {
     key: 'default',
@@ -255,7 +284,9 @@ function buildDefaultSettingsData() {
     })),
     clubs: buildDefaultClubs(),
     officials: buildDefaultOfficials(),
+    developers: buildDefaultDevelopers(),
     defaultsSeededV2: true,
+    defaultsSeededV3: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -267,7 +298,7 @@ function buildDefaultSettingsData() {
       tagline:
         'Government Vocational Higher Secondary School, Koyilandy — nurturing academic excellence, vocational readiness, and community values in Kozhikode, Kerala.',
       location: 'Koyilandy, Kozhikode District, Kerala',
-      developedBy: 'KMCT CEETM NSS UNIT 713',
+      developedBy: 'Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713)',
     },
   };
 }
@@ -281,16 +312,30 @@ async function getOrCreateSiteSettingsDoc() {
   if (!doc) {
     doc = await SiteSettings.create(buildDefaultSettingsData());
     invalidateSiteSettingsCache();
-  } else if (!doc.defaultsSeededV2) {
-    if (!doc.clubs || doc.clubs.length === 0) {
-      doc.clubs = buildDefaultClubs();
+  } else {
+    let changed = false;
+    if (!doc.defaultsSeededV2) {
+      if (!doc.clubs || doc.clubs.length === 0) {
+        doc.clubs = buildDefaultClubs();
+      }
+      if (!doc.officials || doc.officials.length === 0) {
+        doc.officials = buildDefaultOfficials();
+      }
+      doc.defaultsSeededV2 = true;
+      changed = true;
     }
-    if (!doc.officials || doc.officials.length === 0) {
-      doc.officials = buildDefaultOfficials();
+    if (!doc.defaultsSeededV3) {
+      if (!doc.developers || doc.developers.length === 0) {
+        doc.developers = buildDefaultDevelopers();
+      }
+      doc.footer.developedBy = 'Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713)';
+      doc.defaultsSeededV3 = true;
+      changed = true;
     }
-    doc.defaultsSeededV2 = true;
-    await doc.save();
-    invalidateSiteSettingsCache();
+    if (changed) {
+      await doc.save();
+      invalidateSiteSettingsCache();
+    }
   }
   return doc;
 }

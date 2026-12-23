@@ -253,4 +253,20 @@ router.post(
 );
 router.post('/site-settings/officials/:officialId/delete', siteSettingsCtrl.deleteOfficial);
 
+router.post(
+  '/site-settings/developers',
+  handleUploadSingle(uploadSiteImage, 'photo', '/admin/site-settings?tab=developers'),
+  checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=developers'),
+  siteSettingsCtrl.createDeveloper
+);
+router.post(
+  '/site-settings/developers/:developerId',
+  handleUploadSingle(uploadSiteImage, 'photo', '/admin/site-settings?tab=developers'),
+  checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=developers'),
+  siteSettingsCtrl.updateDeveloper
+);
+router.post('/site-settings/developers/:developerId/delete', siteSettingsCtrl.deleteDeveloper);
+
 module.exports = router;

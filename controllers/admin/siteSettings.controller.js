@@ -4,7 +4,7 @@ const {
 } = require('../../services/siteSettings.service');
 const { parseCommaList, safeUnlinkPublicFile } = require('../../utils/helpers');
 
-const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'clubs', 'officials', 'contact']);
+const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'clubs', 'officials', 'developers', 'contact']);
 
 function getTab(req) {
   const t = String(req.query.tab || req.body.tab || 'hero').toLowerCase();
@@ -94,7 +94,9 @@ async function updateContactAndFooter(req, res, next) {
 
     doc.footer.tagline = String(req.body.footerTagline || '').trim();
     doc.footer.location = String(req.body.footerLocation || '').trim();
-    doc.footer.developedBy = String(req.body.developedBy || 'KMCT CEETM NSS UNIT 713').trim();
+    doc.footer.developedBy = String(
+      req.body.developedBy || 'Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713)'
+    ).trim();
 
     await doc.save();
     invalidateSiteSettingsCache();
@@ -538,6 +540,103 @@ async function deleteOfficial(req, res, next) {
   }
 }
 
+// ===== Developers / NSS Unit 713 Credits CRUD =====
+async function createDeveloper(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const name = String(req.body.name || '').trim();
+    const role = String(req.body.role || '').trim();
+
+    if (!name || !role) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Developer name and role are required.');
+      return res.redirect('/admin/site-settings?tab=developers');
+    }
+
+    const rawLink = String(req.body.link || '').trim();
+    const safeLink = rawLink && /^https?:\/\//i.test(rawLink) ? rawLink : '';
+
+    doc.developers.push({
+      name,
+      role,
+      department: String(req.body.department || 'Technical Wing, NSS Unit No. 713').trim(),
+      link: safeLink,
+      photo: uploaded || '/images/developer-placeholder.svg',
+      order: Number(req.body.order) || doc.developers.length + 1,
+    });
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Developer "${name}" added.`);
+    return res.redirect('/admin/site-settings?tab=developers');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function updateDeveloper(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.developers.id(req.params.developerId);
+    if (!item) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Developer entry not found.');
+      return res.redirect('/admin/site-settings?tab=developers');
+    }
+
+    const oldPhoto = item.photo;
+    const rawLink = String(req.body.link || '').trim();
+    const safeLink = rawLink && /^https?:\/\//i.test(rawLink) ? rawLink : '';
+
+    item.name = String(req.body.name || item.name).trim();
+    item.role = String(req.body.role || item.role).trim();
+    item.department = String(req.body.department || '').trim();
+    item.link = safeLink;
+    item.order = Number(req.body.order) || 0;
+    if (uploaded) {
+      item.photo = uploaded;
+    }
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (uploaded && oldPhoto && oldPhoto.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldPhoto);
+    }
+
+    req.flash('success', `Developer "${item.name}" updated.`);
+    return res.redirect('/admin/site-settings?tab=developers');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function deleteDeveloper(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.developers.id(req.params.developerId);
+    if (!item) {
+      req.flash('error', 'Developer entry not found.');
+      return res.redirect('/admin/site-settings?tab=developers');
+    }
+    const oldPhoto = item.photo;
+    const name = item.name;
+    item.deleteOne();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (oldPhoto && oldPhoto.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldPhoto);
+    }
+    req.flash('success', `Developer "${name}" deleted.`);
+    return res.redirect('/admin/site-settings?tab=developers');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   renderSettings,
   updateHero,
@@ -558,4 +657,7 @@ module.exports = {
   createOfficial,
   updateOfficial,
   deleteOfficial,
+  createDeveloper,
+  updateDeveloper,
+  deleteDeveloper,
 };

@@ -77,6 +77,22 @@ router.get('/officials', async (req, res, next) => {
   }
 });
 
+router.get('/developers', async (req, res, next) => {
+  try {
+    const siteSettings = await getSiteSettings();
+    const developers = Array.isArray(siteSettings.developers)
+      ? [...siteSettings.developers].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+    res.render('public/developers', {
+      title: 'Developers — NSS Unit No. 713',
+      siteSettings,
+      developers,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/events', async (req, res, next) => {
   try {
     const events = await Event.find({ isPublished: true }).sort({ dateTime: -1 }).lean();

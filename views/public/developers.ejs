@@ -1,0 +1,60 @@
+<div class="page-header">
+  <div class="container">
+    <span class="course-code">Copyright &amp; Credits</span>
+    <h1 class="font-serif mt-1">Developed by Technical Wing</h1>
+    <p>NSS KMCT CEETM Vadakara — Unit No. 713 &bull; Academic Year 2026-27</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card mb-3">
+    <div class="card-body">
+      <h2 class="font-serif">About the Project</h2>
+      <p class="text-muted mb-1">
+        The official website and school management portal for <strong><%= (siteSettings && siteSettings.schoolName) || 'GVHSS Koyilandy' %></strong>
+        was designed, built, and deployed by the <strong>Technical Wing of NSS KMCT CEETM Vadakara (Unit No. 713)</strong> as part of our community digital outreach initiative.
+      </p>
+      <p class="text-sm text-muted mb-0">
+        &copy; 2026-27 GVHSS Koyilandy &amp; Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713). All rights reserved.
+      </p>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif">Development Team</h2>
+        <p class="section-subtitle">Student volunteers behind the design, coding, and deployment.</p>
+      </div>
+    </div>
+
+    <% if (developers && developers.length > 0) { %>
+      <div class="grid grid-3">
+        <% developers.forEach((dev) => { %>
+          <article class="card principal-card">
+            <div class="principal-photo-wrap" style="height:230px;">
+              <img src="<%= dev.photo || '/images/developer-placeholder.svg' %>" alt="<%= dev.name %>" class="principal-photo">
+              <span class="principal-wing-badge">UNIT 713</span>
+            </div>
+            <div class="card-body">
+              <h3 class="mb-0"><%= dev.name %></h3>
+              <p class="principal-role"><%= dev.role %></p>
+              <% if (dev.department) { %>
+                <p class="text-sm text-muted mb-2"><%= dev.department %></p>
+              <% } %>
+              <% if (dev.link && /^https?:\/\//i.test(dev.link)) { %>
+                <a href="<%= dev.link %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Profile &nearr;</a>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="card">
+        <div class="empty-state">
+          <p class="mb-0">Developer team profiles can be added under Admin → Site Settings → Developers.</p>
+        </div>
+      </div>
+    <% } %>
+  </section>
+</div>

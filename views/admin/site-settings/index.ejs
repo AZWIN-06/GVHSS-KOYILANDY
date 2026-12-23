@@ -20,6 +20,7 @@
     <a href="/admin/site-settings?tab=principals" class="btn btn-sm <%= activeTab === 'principals' ? 'btn-primary' : 'btn-outline' %>">Principals (<%= settings.principals.length %>)</a>
     <a href="/admin/site-settings?tab=clubs" class="btn btn-sm <%= activeTab === 'clubs' ? 'btn-primary' : 'btn-outline' %>">Clubs &amp; Units (<%= (settings.clubs || []).length %>)</a>
     <a href="/admin/site-settings?tab=officials" class="btn btn-sm <%= activeTab === 'officials' ? 'btn-primary' : 'btn-outline' %>">Officials &amp; PTA (<%= (settings.officials || []).length %>)</a>
+    <a href="/admin/site-settings?tab=developers" class="btn btn-sm <%= activeTab === 'developers' ? 'btn-primary' : 'btn-outline' %>">Developers (<%= (settings.developers || []).length %>)</a>
     <a href="/admin/site-settings?tab=contact" class="btn btn-sm <%= activeTab === 'contact' ? 'btn-primary' : 'btn-outline' %>">Contact &amp; Footer</a>
   </div>
 
@@ -640,6 +641,103 @@
               </div>
               <div class="mt-2">
                 <button type="submit" class="btn btn-sm btn-primary">Save Member</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (activeTab === 'developers') { %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>Add Developer / Technical Wing Member (NSS Unit No. 713)</h3>
+        <a href="/developers" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Preview /developers &nearr;</a>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/developers" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name <span class="req">*</span></label>
+              <input type="text" name="name" required placeholder="Developer name">
+            </div>
+            <div class="form-group">
+              <label>Role <span class="req">*</span></label>
+              <input type="text" name="role" required placeholder="e.g. Full-Stack Developer, UI Designer">
+            </div>
+            <div class="form-group">
+              <label>Department / Unit</label>
+              <input type="text" name="department" value="Technical Wing, NSS Unit No. 713">
+            </div>
+            <div class="form-group">
+              <label>Profile Link (optional GitHub / LinkedIn URL)</label>
+              <input type="text" name="link" placeholder="https://github.com/username">
+            </div>
+            <div class="form-group">
+              <label>Display Order</label>
+              <input type="number" name="order" value="<%= (settings.developers || []).length + 1 %>">
+            </div>
+            <div class="form-group">
+              <label>Photo (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" name="photo" accept="image/*">
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="submit" class="btn btn-primary">+ Add Developer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-1" style="gap:1rem;">
+      <% [...(settings.developers || [])].sort((a,b) => (a.order||0) - (b.order||0)).forEach((dev) => { %>
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <img src="<%= dev.photo || '/images/developer-placeholder.svg' %>" alt="" class="avatar avatar-sm">
+              <div>
+                <h3 class="mb-0"><%= dev.name %> <span class="badge badge-info">UNIT 713</span></h3>
+                <span class="text-sm text-muted"><%= dev.role %></span>
+              </div>
+            </div>
+            <form action="/admin/site-settings/developers/<%= dev._id %>/delete" method="POST" class="inline-form" data-confirm="Delete developer '<%= dev.name %>'?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+          <div class="card-body">
+            <form action="/admin/site-settings/developers/<%= dev._id %>" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" name="name" value="<%= dev.name %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Role</label>
+                  <input type="text" name="role" value="<%= dev.role %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Department / Unit</label>
+                  <input type="text" name="department" value="<%= dev.department %>">
+                </div>
+                <div class="form-group">
+                  <label>Profile Link (https://...)</label>
+                  <input type="text" name="link" value="<%= dev.link %>">
+                </div>
+                <div class="form-group">
+                  <label>Display Order</label>
+                  <input type="number" name="order" value="<%= dev.order || 0 %>">
+                </div>
+                <div class="form-group">
+                  <label>Replace Photo (optional)</label>
+                  <input type="file" name="photo" accept="image/*">
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Developer</button>
               </div>
             </form>
           </div>
