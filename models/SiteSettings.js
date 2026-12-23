@@ -26,6 +26,29 @@ const principalItemSchema = new mongoose.Schema({
   order: { type: Number, default: 0 },
 });
 
+const clubItemSchema = new mongoose.Schema({
+  code: { type: String, required: true, trim: true, maxlength: 20 },
+  category: { type: String, enum: ['unit', 'club'], default: 'club' },
+  name: { type: String, required: true, trim: true, maxlength: 140 },
+  coordinator: { type: String, trim: true, default: '', maxlength: 120 },
+  description: { type: String, trim: true, default: '', maxlength: 600 },
+  activities: { type: [String], default: [] },
+  image: { type: String, default: '' },
+  order: { type: Number, default: 0 },
+});
+
+const officialItemSchema = new mongoose.Schema({
+  category: { type: String, enum: ['education', 'pta', 'other'], default: 'education' },
+  designation: { type: String, required: true, trim: true, maxlength: 160 },
+  name: { type: String, required: true, trim: true, maxlength: 140 },
+  organization: { type: String, trim: true, default: '', maxlength: 160 },
+  phone: { type: String, trim: true, default: '', maxlength: 60 },
+  email: { type: String, trim: true, default: '', maxlength: 120 },
+  message: { type: String, trim: true, default: '', maxlength: 500 },
+  photo: { type: String, default: '' },
+  order: { type: Number, default: 0 },
+});
+
 const siteSettingsSchema = new mongoose.Schema(
   {
     key: {
@@ -77,6 +100,18 @@ const siteSettingsSchema = new mongoose.Schema(
     principals: {
       type: [principalItemSchema],
       default: [],
+    },
+    clubs: {
+      type: [clubItemSchema],
+      default: [],
+    },
+    officials: {
+      type: [officialItemSchema],
+      default: [],
+    },
+    defaultsSeededV2: {
+      type: Boolean,
+      default: false,
     },
     office: {
       name: { type: String, default: 'GVHSS Koyilandy School Office' },

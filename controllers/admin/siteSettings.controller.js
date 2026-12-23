@@ -4,7 +4,7 @@ const {
 } = require('../../services/siteSettings.service');
 const { parseCommaList, safeUnlinkPublicFile } = require('../../utils/helpers');
 
-const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'contact']);
+const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'clubs', 'officials', 'contact']);
 
 function getTab(req) {
   const t = String(req.query.tab || req.body.tab || 'hero').toLowerCase();
@@ -338,6 +338,206 @@ async function deletePrincipal(req, res, next) {
   }
 }
 
+// ===== Clubs & Units (NSS / NCC / SPC / JRC / Clubs) CRUD =====
+async function createClub(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const code = String(req.body.code || '').trim().toUpperCase();
+    const name = String(req.body.name || '').trim();
+    const category = req.body.category === 'unit' ? 'unit' : 'club';
+
+    if (!code || !name) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Code and name are required for a club or unit.');
+      return res.redirect('/admin/site-settings?tab=clubs');
+    }
+
+    doc.clubs.push({
+      code,
+      category,
+      name,
+      coordinator: String(req.body.coordinator || '').trim(),
+      description: String(req.body.description || '').trim(),
+      activities: parseCommaList(req.body.activities),
+      image: uploaded || '/images/club-placeholder.svg',
+      order: Number(req.body.order) || doc.clubs.length,
+    });
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `"${name}" added to Clubs & Units.`);
+    return res.redirect('/admin/site-settings?tab=clubs');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function updateClub(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.clubs.id(req.params.clubId);
+    if (!item) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Club or unit not found.');
+      return res.redirect('/admin/site-settings?tab=clubs');
+    }
+
+    const oldImage = item.image;
+    item.code = String(req.body.code || item.code).trim().toUpperCase();
+    item.category = req.body.category === 'unit' ? 'unit' : 'club';
+    item.name = String(req.body.name || item.name).trim();
+    item.coordinator = String(req.body.coordinator || '').trim();
+    item.description = String(req.body.description || '').trim();
+    item.activities = parseCommaList(req.body.activities);
+    item.order = Number(req.body.order) || 0;
+    if (uploaded) {
+      item.image = uploaded;
+    }
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+
+    if (uploaded && oldImage && oldImage.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldImage);
+    }
+
+    req.flash('success', `"${item.name}" updated.`);
+    return res.redirect('/admin/site-settings?tab=clubs');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function deleteClub(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.clubs.id(req.params.clubId);
+    if (!item) {
+      req.flash('error', 'Club or unit not found.');
+      return res.redirect('/admin/site-settings?tab=clubs');
+    }
+    const oldImage = item.image;
+    const name = item.name;
+    item.deleteOne();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (oldImage && oldImage.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldImage);
+    }
+    req.flash('success', `"${name}" deleted.`);
+    return res.redirect('/admin/site-settings?tab=clubs');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// ===== Education Officials, PTA & Other Members CRUD =====
+async function createOfficial(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const name = String(req.body.name || '').trim();
+    const designation = String(req.body.designation || '').trim();
+    const category = ['education', 'pta', 'other'].includes(req.body.category)
+      ? req.body.category
+      : 'education';
+
+    if (!name || !designation) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Designation and name are required.');
+      return res.redirect('/admin/site-settings?tab=officials');
+    }
+
+    doc.officials.push({
+      category,
+      designation,
+      name,
+      organization: String(req.body.organization || '').trim(),
+      phone: String(req.body.phone || '').trim(),
+      email: String(req.body.email || '').trim(),
+      message: String(req.body.message || '').trim(),
+      photo: uploaded || '/images/official-placeholder.svg',
+      order: Number(req.body.order) || doc.officials.length,
+    });
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `"${name}" added to Officials & PTA.`);
+    return res.redirect('/admin/site-settings?tab=officials');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function updateOfficial(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.officials.id(req.params.officialId);
+    if (!item) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Member not found.');
+      return res.redirect('/admin/site-settings?tab=officials');
+    }
+
+    const oldPhoto = item.photo;
+    item.category = ['education', 'pta', 'other'].includes(req.body.category)
+      ? req.body.category
+      : item.category;
+    item.designation = String(req.body.designation || item.designation).trim();
+    item.name = String(req.body.name || item.name).trim();
+    item.organization = String(req.body.organization || '').trim();
+    item.phone = String(req.body.phone || '').trim();
+    item.email = String(req.body.email || '').trim();
+    item.message = String(req.body.message || '').trim();
+    item.order = Number(req.body.order) || 0;
+    if (uploaded) {
+      item.photo = uploaded;
+    }
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+
+    if (uploaded && oldPhoto && oldPhoto.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldPhoto);
+    }
+
+    req.flash('success', `"${item.name}" updated.`);
+    return res.redirect('/admin/site-settings?tab=officials');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function deleteOfficial(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.officials.id(req.params.officialId);
+    if (!item) {
+      req.flash('error', 'Member not found.');
+      return res.redirect('/admin/site-settings?tab=officials');
+    }
+    const oldPhoto = item.photo;
+    const name = item.name;
+    item.deleteOne();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (oldPhoto && oldPhoto.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldPhoto);
+    }
+    req.flash('success', `"${name}" deleted.`);
+    return res.redirect('/admin/site-settings?tab=officials');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   renderSettings,
   updateHero,
@@ -352,4 +552,10 @@ module.exports = {
   createPrincipal,
   updatePrincipal,
   deletePrincipal,
+  createClub,
+  updateClub,
+  deleteClub,
+  createOfficial,
+  updateOfficial,
+  deleteOfficial,
 };

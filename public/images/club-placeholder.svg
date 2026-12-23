@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="400" height="220">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091a2b"/>
+      <stop offset="100%" stop-color="#183b5c"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#cbg)"/>
+  <circle cx="200" cy="96" r="46" fill="none" stroke="#d4a017" stroke-width="4"/>
+  <polygon points="200,62 210,86 236,88 216,105 222,130 200,117 178,130 184,105 164,88 190,86" fill="#d4a017"/>
+  <text x="200" y="178" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" letter-spacing="2" fill="#e2e8f0">GVHSS KOYILANDY</text>
+</svg>

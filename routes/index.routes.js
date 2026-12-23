@@ -42,6 +42,41 @@ router.get('/contact', (req, res) => {
   res.redirect('/about#contact');
 });
 
+router.get('/clubs', async (req, res, next) => {
+  try {
+    const siteSettings = await getSiteSettings();
+    const allClubs = Array.isArray(siteSettings.clubs)
+      ? [...siteSettings.clubs].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+    res.render('public/clubs', {
+      title: 'Clubs, NCC, SPC & NSS',
+      siteSettings,
+      units: allClubs.filter((c) => c.category === 'unit'),
+      clubs: allClubs.filter((c) => c.category !== 'unit'),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/officials', async (req, res, next) => {
+  try {
+    const siteSettings = await getSiteSettings();
+    const allOfficials = Array.isArray(siteSettings.officials)
+      ? [...siteSettings.officials].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+    res.render('public/officials', {
+      title: 'Officials, PTA & Leadership',
+      siteSettings,
+      educationOfficials: allOfficials.filter((o) => o.category === 'education'),
+      ptaMembers: allOfficials.filter((o) => o.category === 'pta'),
+      otherMembers: allOfficials.filter((o) => o.category === 'other'),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/events', async (req, res, next) => {
   try {
     const events = await Event.find({ isPublished: true }).sort({ dateTime: -1 }).lean();

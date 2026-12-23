@@ -3,6 +3,194 @@ const schoolInfo = require('../config/schoolInfo');
 
 let cachedSettings = null;
 
+function buildDefaultClubs() {
+  return [
+    {
+      code: 'NSS',
+      category: 'unit',
+      name: 'National Service Scheme (NSS)',
+      coordinator: 'Update Programme Officer Name',
+      description: 'Developing personality and civic sense through community service, camps, blood donation drives, and campus clean-up initiatives.',
+      activities: ['7-Day Special Camp', 'Blood Donation', 'Campus Greening', 'Social Outreach'],
+      image: '/images/club-placeholder.svg',
+      order: 1,
+    },
+    {
+      code: 'NCC',
+      category: 'unit',
+      name: 'National Cadet Corps (NCC)',
+      coordinator: 'Update ANO Name',
+      description: 'Building discipline, leadership, patriotism, and physical fitness through regular parades, drills, and training camps.',
+      activities: ['Drill & Parade', 'Annual Training Camp', 'Independence Day March', 'Community Awareness'],
+      image: '/images/club-placeholder.svg',
+      order: 2,
+    },
+    {
+      code: 'SPC',
+      category: 'unit',
+      name: 'Student Police Cadet (SPC)',
+      coordinator: 'Update CPO Name',
+      description: 'Shaping law-abiding, empathetic, and socially committed youth in partnership with Kerala Police.',
+      activities: ['Road Safety', 'Anti-Drug Campaign', 'Physical Training', 'Social Service'],
+      image: '/images/club-placeholder.svg',
+      order: 3,
+    },
+    {
+      code: 'JRC',
+      category: 'unit',
+      name: 'Junior Red Cross (JRC)',
+      coordinator: 'Update Counsellor Name',
+      description: 'Promoting health, first-aid awareness, friendship, and humanitarian service inside and outside the campus.',
+      activities: ['First-Aid Training', 'Health Camps', 'Hygiene Awareness'],
+      image: '/images/club-placeholder.svg',
+      order: 4,
+    },
+    {
+      code: 'SCOUTS',
+      category: 'unit',
+      name: 'Scouts & Guides',
+      coordinator: 'Update Scout Master / Guide Captain',
+      description: 'Encouraging self-reliance, teamwork, outdoor skills, and community responsibility among students.',
+      activities: ['Camping', 'Pioneering', 'Service Activities'],
+      image: '/images/club-placeholder.svg',
+      order: 5,
+    },
+    {
+      code: 'SCI',
+      category: 'club',
+      name: 'Science Club',
+      coordinator: 'Update Coordinator Name',
+      description: 'Fostering scientific temper through experiments, exhibitions, Sasthrolsavam prep, and expert talks.',
+      activities: ['Science Fair', 'Quiz Competitions', 'Lab Workshops'],
+      image: '/images/club-placeholder.svg',
+      order: 6,
+    },
+    {
+      code: 'IT',
+      category: 'club',
+      name: 'Little KITEs / IT Club',
+      coordinator: 'Update Coordinator Name',
+      description: 'Empowering students in coding, digital literacy, animation, hardware, and cyber safety.',
+      activities: ['Coding', 'Animation', 'Cyber Safety', 'School Media'],
+      image: '/images/club-placeholder.svg',
+      order: 7,
+    },
+    {
+      code: 'LIT',
+      category: 'club',
+      name: 'Literary & Debate Club',
+      coordinator: 'Update Coordinator Name',
+      description: 'Nurturing reading, creative writing, elocution, and critical discussion across Malayalam, English, and Hindi.',
+      activities: ['Reading Week', 'School Magazine', 'Debates & Essays'],
+      image: '/images/club-placeholder.svg',
+      order: 8,
+    },
+    {
+      code: 'ECO',
+      category: 'club',
+      name: 'Nature & Eco Club',
+      coordinator: 'Update Coordinator Name',
+      description: 'Inspiring environmental stewardship through vegetable gardening, biodiversity surveys, and zero-waste campus drives.',
+      activities: ['Tree Planting', 'Organic Garden', 'Plastic-Free Campus'],
+      image: '/images/club-placeholder.svg',
+      order: 9,
+    },
+  ];
+}
+
+function buildDefaultOfficials() {
+  return [
+    {
+      category: 'education',
+      designation: 'Hon. Minister for General Education, Kerala',
+      name: 'Update Name',
+      organization: 'Government of Kerala',
+      phone: '',
+      email: '',
+      message: 'Update official message or office details from Admin → Site Settings → Officials & PTA.',
+      photo: '/images/official-placeholder.svg',
+      order: 1,
+    },
+    {
+      category: 'education',
+      designation: 'Director of General Education (DGE)',
+      name: 'Update Name',
+      organization: 'Directorate of General Education, Kerala',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 2,
+    },
+    {
+      category: 'education',
+      designation: 'Deputy Director of Education (DDE), Kozhikode',
+      name: 'Update Name',
+      organization: 'General Education Department, Kozhikode',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 3,
+    },
+    {
+      category: 'education',
+      designation: 'District Educational Officer (DEO)',
+      name: 'Update Name',
+      organization: 'General Education Department',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 4,
+    },
+    {
+      category: 'pta',
+      designation: 'PTA President',
+      name: 'Update Name',
+      organization: 'Parent-Teacher Association, GVHSS Koyilandy',
+      phone: 'Update Phone',
+      email: '',
+      message: 'Supporting student welfare and campus development in partnership with teachers and parents.',
+      photo: '/images/official-placeholder.svg',
+      order: 5,
+    },
+    {
+      category: 'pta',
+      designation: 'PTA Vice President',
+      name: 'Update Name',
+      organization: 'Parent-Teacher Association, GVHSS Koyilandy',
+      phone: 'Update Phone',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 6,
+    },
+    {
+      category: 'pta',
+      designation: 'MPTA Chairperson',
+      name: 'Update Name',
+      organization: 'Mother Parent-Teacher Association, GVHSS Koyilandy',
+      phone: 'Update Phone',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 7,
+    },
+    {
+      category: 'other',
+      designation: 'SMC / Local Body Representative',
+      name: 'Update Name',
+      organization: 'School Management Committee, GVHSS Koyilandy',
+      phone: '',
+      email: '',
+      message: 'Community representative supporting public education initiatives at GVHSS Koyilandy.',
+      photo: '/images/official-placeholder.svg',
+      order: 8,
+    },
+  ];
+}
+
 function buildDefaultSettingsData() {
   return {
     key: 'default',
@@ -65,6 +253,9 @@ function buildDefaultSettingsData() {
       message: p.message || '',
       order: idx,
     })),
+    clubs: buildDefaultClubs(),
+    officials: buildDefaultOfficials(),
+    defaultsSeededV2: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -89,6 +280,16 @@ async function getOrCreateSiteSettingsDoc() {
   let doc = await SiteSettings.findOne({ key: 'default' });
   if (!doc) {
     doc = await SiteSettings.create(buildDefaultSettingsData());
+    invalidateSiteSettingsCache();
+  } else if (!doc.defaultsSeededV2) {
+    if (!doc.clubs || doc.clubs.length === 0) {
+      doc.clubs = buildDefaultClubs();
+    }
+    if (!doc.officials || doc.officials.length === 0) {
+      doc.officials = buildDefaultOfficials();
+    }
+    doc.defaultsSeededV2 = true;
+    await doc.save();
     invalidateSiteSettingsCache();
   }
   return doc;

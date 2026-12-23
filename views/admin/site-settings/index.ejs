@@ -18,6 +18,8 @@
     <a href="/admin/site-settings?tab=courses" class="btn btn-sm <%= activeTab === 'courses' ? 'btn-primary' : 'btn-outline' %>">Courses (<%= settings.courses.length %>)</a>
     <a href="/admin/site-settings?tab=about" class="btn btn-sm <%= activeTab === 'about' ? 'btn-primary' : 'btn-outline' %>">About &amp; Highlights</a>
     <a href="/admin/site-settings?tab=principals" class="btn btn-sm <%= activeTab === 'principals' ? 'btn-primary' : 'btn-outline' %>">Principals (<%= settings.principals.length %>)</a>
+    <a href="/admin/site-settings?tab=clubs" class="btn btn-sm <%= activeTab === 'clubs' ? 'btn-primary' : 'btn-outline' %>">Clubs &amp; Units (<%= (settings.clubs || []).length %>)</a>
+    <a href="/admin/site-settings?tab=officials" class="btn btn-sm <%= activeTab === 'officials' ? 'btn-primary' : 'btn-outline' %>">Officials &amp; PTA (<%= (settings.officials || []).length %>)</a>
     <a href="/admin/site-settings?tab=contact" class="btn btn-sm <%= activeTab === 'contact' ? 'btn-primary' : 'btn-outline' %>">Contact &amp; Footer</a>
   </div>
 
@@ -392,6 +394,252 @@
               </div>
               <div class="mt-2">
                 <button type="submit" class="btn btn-sm btn-primary">Save Principal Details</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (activeTab === 'clubs') { %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>Add Club or Service Unit (NSS / NCC / SPC / JRC / Club)</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/clubs" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Short Code <span class="req">*</span></label>
+              <input type="text" name="code" required placeholder="e.g. NSS, NCC, SPC, SCI">
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select name="category">
+                <option value="unit">Service / Uniformed Unit (NSS, NCC, SPC, JRC…)</option>
+                <option value="club">School Club (Science, IT, Literary, Eco…)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Full Name <span class="req">*</span></label>
+              <input type="text" name="name" required placeholder="e.g. National Service Scheme (NSS)">
+            </div>
+            <div class="form-group">
+              <label>Teacher In-charge / Coordinator</label>
+              <input type="text" name="coordinator" placeholder="e.g. Programme Officer Name">
+            </div>
+            <div class="form-group">
+              <label>Display Order</label>
+              <input type="number" name="order" value="<%= (settings.clubs || []).length + 1 %>">
+            </div>
+            <div class="form-group">
+              <label>Banner / Logo Image (optional, max 5 MB)</label>
+              <input type="file" name="image" accept="image/*">
+            </div>
+            <div class="form-group full">
+              <label>Short Description</label>
+              <textarea name="description" style="min-height:70px;"></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Key Activities (comma-separated)</label>
+              <input type="text" name="activities" placeholder="e.g. Annual Camp, Blood Donation, Road Safety">
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="submit" class="btn btn-primary">+ Add Club / Unit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-1" style="gap:1rem;">
+      <% [...(settings.clubs || [])].sort((a,b) => (a.order||0) - (b.order||0)).forEach((c) => { %>
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <img src="<%= c.image || '/images/club-placeholder.svg' %>" alt="" class="thumb">
+              <div>
+                <h3 class="mb-0"><span class="badge <%= c.category === 'unit' ? 'badge-info' : 'badge-neutral' %>"><%= c.code %></span> <%= c.name %></h3>
+                <span class="text-sm text-muted"><%= c.category === 'unit' ? 'Service / Uniformed Unit' : 'School Club' %></span>
+              </div>
+            </div>
+            <form action="/admin/site-settings/clubs/<%= c._id %>/delete" method="POST" class="inline-form" data-confirm="Delete '<%= c.name %>'?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+          <div class="card-body">
+            <form action="/admin/site-settings/clubs/<%= c._id %>" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Short Code</label>
+                  <input type="text" name="code" value="<%= c.code %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Category</label>
+                  <select name="category">
+                    <option value="unit" <%= c.category === 'unit' ? 'selected' : '' %>>Service / Uniformed Unit</option>
+                    <option value="club" <%= c.category !== 'unit' ? 'selected' : '' %>>School Club</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" name="name" value="<%= c.name %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Coordinator</label>
+                  <input type="text" name="coordinator" value="<%= c.coordinator %>">
+                </div>
+                <div class="form-group">
+                  <label>Order</label>
+                  <input type="number" name="order" value="<%= c.order || 0 %>">
+                </div>
+                <div class="form-group">
+                  <label>Replace Image (optional)</label>
+                  <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group full">
+                  <label>Description</label>
+                  <textarea name="description" style="min-height:70px;"><%= c.description %></textarea>
+                </div>
+                <div class="form-group full">
+                  <label>Activities (comma-separated)</label>
+                  <input type="text" name="activities" value="<%= Array.isArray(c.activities) ? c.activities.join(', ') : '' %>">
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (activeTab === 'officials') { %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>Add Education Official, PTA Member, or Representative</h3>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/officials" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Group / Category</label>
+              <select name="category">
+                <option value="education">Education Dept &amp; Dignitaries (Minister, DGE, DDE, DEO…)</option>
+                <option value="pta">PTA Executive Committee</option>
+                <option value="other">Other Members / SMC / Local Body</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Designation <span class="req">*</span></label>
+              <input type="text" name="designation" required placeholder="e.g. Hon. Minister for General Education">
+            </div>
+            <div class="form-group">
+              <label>Name <span class="req">*</span></label>
+              <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+              <label>Organization / Department</label>
+              <input type="text" name="organization" placeholder="e.g. Government of Kerala">
+            </div>
+            <div class="form-group">
+              <label>Phone (optional)</label>
+              <input type="text" name="phone">
+            </div>
+            <div class="form-group">
+              <label>Email (optional)</label>
+              <input type="email" name="email">
+            </div>
+            <div class="form-group">
+              <label>Display Order</label>
+              <input type="number" name="order" value="<%= (settings.officials || []).length + 1 %>">
+            </div>
+            <div class="form-group">
+              <label>Portrait Photo (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" name="photo" accept="image/*">
+            </div>
+            <div class="form-group full">
+              <label>Short Note / Message (optional)</label>
+              <textarea name="message" style="min-height:70px;"></textarea>
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="submit" class="btn btn-primary">+ Add Member</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-1" style="gap:1rem;">
+      <% [...(settings.officials || [])].sort((a,b) => (a.order||0) - (b.order||0)).forEach((m) => { %>
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="" class="avatar avatar-sm">
+              <div>
+                <h3 class="mb-0"><%= m.name %> <span class="badge <%= m.category === 'education' ? 'badge-info' : m.category === 'pta' ? 'badge-success' : 'badge-neutral' %>"><%= m.category === 'education' ? 'Education Dept' : m.category === 'pta' ? 'PTA' : 'Other / SMC' %></span></h3>
+                <span class="text-sm text-muted"><%= m.designation %></span>
+              </div>
+            </div>
+            <form action="/admin/site-settings/officials/<%= m._id %>/delete" method="POST" class="inline-form" data-confirm="Delete '<%= m.name %>'?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+          <div class="card-body">
+            <form action="/admin/site-settings/officials/<%= m._id %>" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Category</label>
+                  <select name="category">
+                    <option value="education" <%= m.category === 'education' ? 'selected' : '' %>>Education Dept &amp; Dignitaries</option>
+                    <option value="pta" <%= m.category === 'pta' ? 'selected' : '' %>>PTA Executive Committee</option>
+                    <option value="other" <%= m.category === 'other' ? 'selected' : '' %>>Other Members / SMC</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Designation</label>
+                  <input type="text" name="designation" value="<%= m.designation %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Name</label>
+                  <input type="text" name="name" value="<%= m.name %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Organization</label>
+                  <input type="text" name="organization" value="<%= m.organization %>">
+                </div>
+                <div class="form-group">
+                  <label>Phone</label>
+                  <input type="text" name="phone" value="<%= m.phone %>">
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" name="email" value="<%= m.email %>">
+                </div>
+                <div class="form-group">
+                  <label>Order</label>
+                  <input type="number" name="order" value="<%= m.order || 0 %>">
+                </div>
+                <div class="form-group">
+                  <label>Replace Photo (optional)</label>
+                  <input type="file" name="photo" accept="image/*">
+                </div>
+                <div class="form-group full">
+                  <label>Message / Note</label>
+                  <textarea name="message" style="min-height:70px;"><%= m.message %></textarea>
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Member</button>
               </div>
             </form>
           </div>

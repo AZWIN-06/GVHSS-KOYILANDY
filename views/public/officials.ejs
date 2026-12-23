@@ -1,0 +1,134 @@
+<div class="page-header">
+  <div class="container">
+    <h1 class="font-serif">Officials, PTA &amp; Leadership</h1>
+    <p>Education Department dignitaries, Parent-Teacher Association, and community representatives supporting GVHSS Koyilandy.</p>
+  </div>
+</div>
+
+<div class="container">
+  <section class="mb-3">
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif">Education Department &amp; Dignitaries</h2>
+        <p class="section-subtitle">Department of General Education, Government of Kerala.</p>
+      </div>
+    </div>
+
+    <% if (educationOfficials && educationOfficials.length > 0) { %>
+      <div class="grid grid-4">
+        <% educationOfficials.forEach((m) => { %>
+          <article class="card principal-card">
+            <div class="principal-photo-wrap" style="height:210px;">
+              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.designation %>" class="principal-photo">
+              <span class="principal-wing-badge">EDU</span>
+            </div>
+            <div class="card-body">
+              <h3 class="mb-0" style="font-size:1.02rem;"><%= m.name %></h3>
+              <p class="principal-role"><%= m.designation %></p>
+              <% if (m.organization) { %>
+                <p class="text-sm text-muted mb-1"><%= m.organization %></p>
+              <% } %>
+              <% if (m.message) { %>
+                <p class="text-sm text-muted mb-2"><%= m.message %></p>
+              <% } %>
+              <% if (m.phone || m.email) { %>
+                <div class="principal-contact text-sm">
+                  <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
+                  <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
+                </div>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="card">
+        <div class="empty-state">
+          <p class="mb-0">Education department officials can be added under Admin → Site Settings → Officials &amp; PTA.</p>
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="mb-3">
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif">PTA Executive Committee</h2>
+        <p class="section-subtitle">Parent-Teacher Association &amp; Mother PTA leadership.</p>
+      </div>
+    </div>
+
+    <% if (ptaMembers && ptaMembers.length > 0) { %>
+      <div class="grid grid-3">
+        <% ptaMembers.forEach((m) => { %>
+          <article class="card principal-card">
+            <div class="principal-photo-wrap" style="height:210px;">
+              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.designation %>" class="principal-photo">
+              <span class="principal-wing-badge">PTA</span>
+            </div>
+            <div class="card-body">
+              <h3 class="mb-0"><%= m.name %></h3>
+              <p class="principal-role"><%= m.designation %></p>
+              <% if (m.organization) { %>
+                <p class="text-sm text-muted mb-1"><%= m.organization %></p>
+              <% } %>
+              <% if (m.message) { %>
+                <p class="text-sm text-muted mb-2"><%= m.message %></p>
+              <% } %>
+              <% if (m.phone || m.email) { %>
+                <div class="principal-contact text-sm">
+                  <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
+                  <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
+                </div>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="card">
+        <div class="empty-state">
+          <p class="mb-0">No PTA members added yet.</p>
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <% if (otherMembers && otherMembers.length > 0) { %>
+    <section>
+      <div class="section-header">
+        <div>
+          <h2 class="font-serif">Other Members &amp; SMC</h2>
+          <p class="section-subtitle">School Management Committee, local body representatives, and patrons.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        <% otherMembers.forEach((m) => { %>
+          <article class="card principal-card">
+            <div class="principal-photo-wrap" style="height:210px;">
+              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.designation %>" class="principal-photo">
+              <span class="principal-wing-badge">SMC</span>
+            </div>
+            <div class="card-body">
+              <h3 class="mb-0"><%= m.name %></h3>
+              <p class="principal-role"><%= m.designation %></p>
+              <% if (m.organization) { %>
+                <p class="text-sm text-muted mb-1"><%= m.organization %></p>
+              <% } %>
+              <% if (m.message) { %>
+                <p class="text-sm text-muted mb-2"><%= m.message %></p>
+              <% } %>
+              <% if (m.phone || m.email) { %>
+                <div class="principal-contact text-sm">
+                  <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
+                  <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
+                </div>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+</div>

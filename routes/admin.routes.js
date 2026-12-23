@@ -221,4 +221,36 @@ router.post(
 );
 router.post('/site-settings/principals/:principalId/delete', siteSettingsCtrl.deletePrincipal);
 
+router.post(
+  '/site-settings/clubs',
+  handleUploadSingle(uploadSiteImage, 'image', '/admin/site-settings?tab=clubs'),
+  checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=clubs'),
+  siteSettingsCtrl.createClub
+);
+router.post(
+  '/site-settings/clubs/:clubId',
+  handleUploadSingle(uploadSiteImage, 'image', '/admin/site-settings?tab=clubs'),
+  checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=clubs'),
+  siteSettingsCtrl.updateClub
+);
+router.post('/site-settings/clubs/:clubId/delete', siteSettingsCtrl.deleteClub);
+
+router.post(
+  '/site-settings/officials',
+  handleUploadSingle(uploadSiteImage, 'photo', '/admin/site-settings?tab=officials'),
+  checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=officials'),
+  siteSettingsCtrl.createOfficial
+);
+router.post(
+  '/site-settings/officials/:officialId',
+  handleUploadSingle(uploadSiteImage, 'photo', '/admin/site-settings?tab=officials'),
+  checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=officials'),
+  siteSettingsCtrl.updateOfficial
+);
+router.post('/site-settings/officials/:officialId/delete', siteSettingsCtrl.deleteOfficial);
+
 module.exports = router;
