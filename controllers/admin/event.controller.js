@@ -24,7 +24,7 @@ function renderNewEvent(req, res) {
 }
 
 async function createEvent(req, res, next) {
-  const uploadedImage = req.file ? `/uploads/events/${req.file.filename}` : null;
+  const uploadedImage = req.file ? (req.file.publicUrl || `/uploads/events/${req.file.filename}`) : null;
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -77,7 +77,7 @@ async function renderEditEvent(req, res, next) {
 }
 
 async function updateEvent(req, res, next) {
-  const newImage = req.file ? `/uploads/events/${req.file.filename}` : null;
+  const newImage = req.file ? (req.file.publicUrl || `/uploads/events/${req.file.filename}`) : null;
   try {
     if (!isValidObjectId(req.params.id)) {
       if (newImage) safeUnlinkPublicFile(newImage);

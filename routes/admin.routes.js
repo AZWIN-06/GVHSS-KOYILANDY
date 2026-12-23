@@ -10,6 +10,7 @@ const {
   uploadSlideImage,
   uploadSiteImage,
   handleUploadSingle,
+  finalizeUpload,
 } = require('../middleware/upload');
 const {
   studentValidation,
@@ -44,6 +45,7 @@ router.post(
   '/students',
   handleUploadSingle(uploadProfilePhoto, 'photo', '/admin/students/new'),
   checkCsrf,
+  finalizeUpload('photos', '/admin/students/new'),
   studentValidation,
   studentCtrl.createStudent
 );
@@ -52,6 +54,7 @@ router.post(
   '/students/:id',
   handleUploadSingle(uploadProfilePhoto, 'photo', '/admin/students'),
   checkCsrf,
+  finalizeUpload('photos', '/admin/students'),
   studentValidation,
   studentCtrl.updateStudent
 );
@@ -59,6 +62,7 @@ router.put(
   '/students/:id',
   handleUploadSingle(uploadProfilePhoto, 'photo', '/admin/students'),
   checkCsrf,
+  finalizeUpload('photos', '/admin/students'),
   studentValidation,
   studentCtrl.updateStudent
 );
@@ -73,6 +77,7 @@ router.post(
   '/faculty',
   handleUploadSingle(uploadProfilePhoto, 'photo', '/admin/faculty/new'),
   checkCsrf,
+  finalizeUpload('photos', '/admin/faculty/new'),
   facultyValidation,
   facultyCtrl.createFaculty
 );
@@ -81,6 +86,7 @@ router.post(
   '/faculty/:id',
   handleUploadSingle(uploadProfilePhoto, 'photo', '/admin/faculty'),
   checkCsrf,
+  finalizeUpload('photos', '/admin/faculty'),
   facultyValidation,
   facultyCtrl.updateFaculty
 );
@@ -88,6 +94,7 @@ router.put(
   '/faculty/:id',
   handleUploadSingle(uploadProfilePhoto, 'photo', '/admin/faculty'),
   checkCsrf,
+  finalizeUpload('photos', '/admin/faculty'),
   facultyValidation,
   facultyCtrl.updateFaculty
 );
@@ -117,6 +124,7 @@ router.post(
   '/events',
   handleUploadSingle(uploadEventImage, 'image', '/admin/events/new'),
   checkCsrf,
+  finalizeUpload('events', '/admin/events/new'),
   eventValidation,
   eventCtrl.createEvent
 );
@@ -125,6 +133,7 @@ router.post(
   '/events/:id',
   handleUploadSingle(uploadEventImage, 'image', '/admin/events'),
   checkCsrf,
+  finalizeUpload('events', '/admin/events'),
   eventValidation,
   eventCtrl.updateEvent
 );
@@ -132,6 +141,7 @@ router.put(
   '/events/:id',
   handleUploadSingle(uploadEventImage, 'image', '/admin/events'),
   checkCsrf,
+  finalizeUpload('events', '/admin/events'),
   eventValidation,
   eventCtrl.updateEvent
 );
@@ -145,6 +155,7 @@ router.post(
   '/slides',
   handleUploadSingle(uploadSlideImage, 'image', '/admin/slides/new'),
   checkCsrf,
+  finalizeUpload('slides', '/admin/slides/new'),
   slideValidation,
   slideCtrl.createSlide
 );
@@ -153,6 +164,7 @@ router.post(
   '/slides/:id',
   handleUploadSingle(uploadSlideImage, 'image', '/admin/slides'),
   checkCsrf,
+  finalizeUpload('slides', '/admin/slides'),
   slideValidation,
   slideCtrl.updateSlide
 );
@@ -160,6 +172,7 @@ router.put(
   '/slides/:id',
   handleUploadSingle(uploadSlideImage, 'image', '/admin/slides'),
   checkCsrf,
+  finalizeUpload('slides', '/admin/slides'),
   slideValidation,
   slideCtrl.updateSlide
 );
@@ -178,6 +191,7 @@ router.post(
   '/site-settings/hero',
   handleUploadSingle(uploadSiteImage, 'image', '/admin/site-settings?tab=hero'),
   checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=hero'),
   siteSettingsCtrl.updateHero
 );
 router.post('/site-settings/about', siteSettingsCtrl.updateAbout);
@@ -195,12 +209,14 @@ router.post(
   '/site-settings/principals',
   handleUploadSingle(uploadSiteImage, 'photo', '/admin/site-settings?tab=principals'),
   checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=principals'),
   siteSettingsCtrl.createPrincipal
 );
 router.post(
   '/site-settings/principals/:principalId',
   handleUploadSingle(uploadSiteImage, 'photo', '/admin/site-settings?tab=principals'),
   checkCsrf,
+  finalizeUpload('site', '/admin/site-settings?tab=principals'),
   siteSettingsCtrl.updatePrincipal
 );
 router.post('/site-settings/principals/:principalId/delete', siteSettingsCtrl.deletePrincipal);

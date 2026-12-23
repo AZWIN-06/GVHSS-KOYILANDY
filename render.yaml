@@ -12,7 +12,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: 20
+        value: "20"
       - key: SESSION_SECRET
         generateValue: true
       - key: APP_URL

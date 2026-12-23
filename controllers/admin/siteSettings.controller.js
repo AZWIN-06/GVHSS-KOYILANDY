@@ -28,7 +28,7 @@ async function renderSettings(req, res, next) {
 }
 
 async function updateHero(req, res, next) {
-  const uploaded = req.file ? `/uploads/site/${req.file.filename}` : null;
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : null;
   try {
     const doc = await getOrCreateSiteSettingsDoc();
     const oldImage = doc.hero.image;
@@ -241,7 +241,7 @@ async function deletePillar(req, res, next) {
 
 // ===== Principals CRUD =====
 async function createPrincipal(req, res, next) {
-  const uploaded = req.file ? `/uploads/site/${req.file.filename}` : '';
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
   try {
     const doc = await getOrCreateSiteSettingsDoc();
     const name = String(req.body.name || '').trim();
@@ -277,7 +277,7 @@ async function createPrincipal(req, res, next) {
 }
 
 async function updatePrincipal(req, res, next) {
-  const uploaded = req.file ? `/uploads/site/${req.file.filename}` : '';
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
   try {
     const doc = await getOrCreateSiteSettingsDoc();
     const item = doc.principals.id(req.params.principalId);

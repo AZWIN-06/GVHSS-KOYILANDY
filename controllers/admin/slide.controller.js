@@ -26,7 +26,7 @@ function renderNewSlide(req, res) {
 }
 
 async function createSlide(req, res, next) {
-  const uploadedImage = req.file ? `/uploads/slides/${req.file.filename}` : null;
+  const uploadedImage = req.file ? (req.file.publicUrl || `/uploads/slides/${req.file.filename}`) : null;
   try {
     const errors = validationResult(req);
     const errorList = errors.array();
@@ -84,7 +84,7 @@ async function renderEditSlide(req, res, next) {
 }
 
 async function updateSlide(req, res, next) {
-  const newImage = req.file ? `/uploads/slides/${req.file.filename}` : null;
+  const newImage = req.file ? (req.file.publicUrl || `/uploads/slides/${req.file.filename}`) : null;
   try {
     if (!isValidObjectId(req.params.id)) {
       if (newImage) safeUnlinkPublicFile(newImage);

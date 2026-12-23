@@ -11,7 +11,32 @@ const MIME_TO_EXT = {
   'image/gif': '.gif',
 };
 
+function isCloudinaryConfigured() {
+  return Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET
+  );
+}
+
 function createImageUploader(subdir) {
+  const fileFilter = (req, file, cb) => {
+    if (!ALLOWED_IMAGE_MIMES.includes(file.mimetype)) {
+      const err = new Error('Only JPEG, PNG, WEBP, and GIF images are allowed.');
+      err.statusCode = 400;
+      return cb(err, false);
+    }
+    return cb(null, true);
+  };
+
+  if (isCloudinaryConfigured()) {
+    return multer({
+      storage: multer.memoryStorage(),
+      fileFilter,
+      limits: { fileSize: MAX_UPLOAD_SIZE_BYTES },
+    });
+  }
+
   const destDir = path.join(__dirname, '..', 'public', 'uploads', subdir);
   fs.mkdirSync(destDir, { recursive: true });
 
@@ -24,22 +49,43 @@ function createImageUploader(subdir) {
     },
   });
 
-  const fileFilter = (req, file, cb) => {
-    if (!ALLOWED_IMAGE_MIMES.includes(file.mimetype)) {
-      const err = new Error('Only JPEG, PNG, WEBP, and GIF images are allowed.');
-      err.statusCode = 400;
-      return cb(err, false);
-    }
-    return cb(null, true);
-  };
-
   return multer({
     storage,
     fileFilter,
-    limits: {
-      fileSize: MAX_UPLOAD_SIZE_BYTES,
-    },
+    limits: { fileSize: MAX_UPLOAD_SIZE_BYTES },
   });
+}
+
+async function uploadBufferToCloudinary(file, subdir) {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = `gvhss_koyilandy/${subdir}`;
+
+  const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+  const signature = crypto.createHash('sha1').update(signaturePayload).digest('hex');
+
+  const formData = new FormData();
+  const blob = new Blob([file.buffer], { type: file.mimetype || 'image/jpeg' });
+  formData.append('file', blob, file.originalname || 'upload.jpg');
+  formData.append('api_key', apiKey);
+  formData.append('timestamp', String(timestamp));
+  formData.append('folder', folder);
+  formData.append('signature', signature);
+
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    throw new Error(`Cloudinary upload failed (${response.status}): ${errText}`);
+  }
+
+  const data = await response.json();
+  return data.secure_url;
 }
 
 function handleUploadSingle(uploader, fieldName, redirectFallback) {
@@ -57,6 +103,26 @@ function handleUploadSingle(uploader, fieldName, redirectFallback) {
   };
 }
 
+// Run AFTER checkCsrf so rejected CSRF requests never upload files to Cloudinary
+function finalizeUpload(subdir, redirectFallback) {
+  return async (req, res, next) => {
+    if (!req.file) return next();
+    try {
+      if (isCloudinaryConfigured() && req.file.buffer) {
+        req.file.publicUrl = await uploadBufferToCloudinary(req.file, subdir);
+      } else if (req.file.filename) {
+        req.file.publicUrl = `/uploads/${subdir}/${req.file.filename}`;
+      }
+      return next();
+    } catch (err) {
+      console.error('[Upload Error]', err.message);
+      if (req.flash) req.flash('error', 'Failed to upload image. Please try again.');
+      const back = req.get('referer') || redirectFallback || '/';
+      return res.redirect(back);
+    }
+  };
+}
+
 const uploadEventImage = createImageUploader('events');
 const uploadSlideImage = createImageUploader('slides');
 const uploadProfilePhoto = createImageUploader('photos');
@@ -68,4 +134,6 @@ module.exports = {
   uploadProfilePhoto,
   uploadSiteImage,
   handleUploadSingle,
+  finalizeUpload,
+  isCloudinaryConfigured,
 };

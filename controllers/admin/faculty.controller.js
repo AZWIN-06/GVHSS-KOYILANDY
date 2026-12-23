@@ -99,7 +99,7 @@ async function renderNewFaculty(req, res, next) {
 }
 
 async function createFaculty(req, res, next) {
-  const uploadedPhoto = req.file ? `/uploads/photos/${req.file.filename}` : null;
+  const uploadedPhoto = req.file ? (req.file.publicUrl || `/uploads/photos/${req.file.filename}`) : null;
   try {
     const errors = validationResult(req);
     const classes = await ClassRoom.find().sort({ academicYear: -1, standard: 1, division: 1 }).lean();
@@ -218,7 +218,7 @@ async function renderEditFaculty(req, res, next) {
 }
 
 async function updateFaculty(req, res, next) {
-  const newPhoto = req.file ? `/uploads/photos/${req.file.filename}` : null;
+  const newPhoto = req.file ? (req.file.publicUrl || `/uploads/photos/${req.file.filename}`) : null;
   try {
     if (!isValidObjectId(req.params.id)) {
       if (newPhoto) safeUnlinkPublicFile(newPhoto);
