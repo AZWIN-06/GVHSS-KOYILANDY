@@ -184,34 +184,39 @@
     start();
   });
 
-  // Facility detail multi-image gallery switcher + auto-slide
-  const galleryStrip = document.querySelector('[data-gallery-strip]');
-  if (galleryStrip) {
-    const mainImg = document.querySelector('[data-gallery-main-img]');
-    const mainLink = document.querySelector('[data-gallery-main-link]');
+  // Facility detail single-image slider (auto-slide + manual arrows & dots, no thumbnail strip)
+  const detailSlider = document.querySelector('[data-detail-slider]');
+  if (detailSlider) {
+    let images = [];
+    try {
+      images = JSON.parse(detailSlider.getAttribute('data-gallery-images') || '[]');
+    } catch (err) {
+      images = [];
+    }
+    const mainImg = detailSlider.querySelector('[data-gallery-main-img]');
+    const mainLink = detailSlider.querySelector('[data-gallery-main-link]');
     const openBtn = document.querySelector('[data-gallery-open-btn]');
-    const detailSlider = document.querySelector('[data-detail-slider]');
-    const prevBtn = document.querySelector('[data-detail-prev]');
-    const nextBtn = document.querySelector('[data-detail-next]');
-    const buttons = Array.from(galleryStrip.querySelectorAll('[data-gallery-thumb]'));
+    const prevBtn = detailSlider.querySelector('[data-detail-prev]');
+    const nextBtn = detailSlider.querySelector('[data-detail-next]');
+    const counter = detailSlider.querySelector('[data-detail-counter]');
+    const dots = Array.from(detailSlider.querySelectorAll('[data-detail-dot]'));
     let idx = 0;
     let timer = null;
 
     const activate = (nextIdx) => {
-      if (buttons.length === 0) return;
-      idx = (nextIdx + buttons.length) % buttons.length;
-      const btn = buttons[idx];
-      const url = btn.getAttribute('data-gallery-thumb');
+      if (images.length === 0) return;
+      idx = (nextIdx + images.length) % images.length;
+      const url = images[idx];
       if (!url) return;
       if (mainImg) mainImg.src = url;
       if (mainLink) mainLink.href = url;
       if (openBtn) openBtn.href = url;
-      buttons.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (counter) counter.textContent = `${idx + 1} / ${images.length}`;
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
     };
 
     const startAuto = () => {
-      if (buttons.length <= 1) return;
+      if (images.length <= 1) return;
       stopAuto();
       timer = window.setInterval(() => activate(idx + 1), 4000);
     };
@@ -223,8 +228,8 @@
       }
     };
 
-    buttons.forEach((btn, i) => {
-      btn.addEventListener('click', () => {
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
         activate(i);
         startAuto();
       });
@@ -232,10 +237,8 @@
 
     if (prevBtn) prevBtn.addEventListener('click', () => { activate(idx - 1); startAuto(); });
     if (nextBtn) nextBtn.addEventListener('click', () => { activate(idx + 1); startAuto(); });
-    if (detailSlider) {
-      detailSlider.addEventListener('mouseenter', stopAuto);
-      detailSlider.addEventListener('mouseleave', startAuto);
-    }
+    detailSlider.addEventListener('mouseenter', stopAuto);
+    detailSlider.addEventListener('mouseleave', startAuto);
     startAuto();
   }
 
