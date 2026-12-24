@@ -358,13 +358,25 @@ const DEFAULT_COURSE_EXTRAS = {
   },
 };
 
+const CAMPUS_IMAGES = [
+  '/images/campus-1.jpg',
+  '/images/campus-2.jpg',
+  '/images/campus-3.jpg',
+  '/images/campus-4.jpg',
+  '/images/campus-5.jpg',
+  '/images/campus-6.jpg',
+  '/images/campus-7.jpg',
+  '/images/campus-8.jpg',
+];
+
 function buildDefaultFacilities() {
   return [
     {
       category: 'campus',
       title: 'Main Gate & Campus',
       description: 'Welcoming green campus of GVHSS Koyilandy in the heart of Koyilandy, Kozhikode.',
-      image: '/images/school-campus.jpg',
+      image: CAMPUS_IMAGES[0],
+      images: CAMPUS_IMAGES,
       order: 1,
     },
     {
@@ -492,6 +504,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV6: true,
     defaultsSeededV7: true,
     defaultsSeededV8: true,
+    defaultsSeededV9: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -606,6 +619,25 @@ async function getOrCreateSiteSettingsDoc() {
         }
       }
       doc.defaultsSeededV8 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV9) {
+      if (Array.isArray(doc.facilities)) {
+        const campus = doc.facilities.find(
+          (f) => f.category === 'campus' || /main gate/i.test(f.title || '')
+        );
+        if (
+          campus &&
+          (!campus.image ||
+            campus.image === '/images/facility-placeholder.svg' ||
+            campus.image === '/images/school-campus.jpg' ||
+            (Array.isArray(campus.images) && campus.images.length <= 1))
+        ) {
+          campus.image = CAMPUS_IMAGES[0];
+          campus.images = [...CAMPUS_IMAGES];
+        }
+      }
+      doc.defaultsSeededV9 = true;
       changed = true;
     }
     if (changed) {
