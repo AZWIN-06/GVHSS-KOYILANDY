@@ -53,10 +53,24 @@
       <% facilities.forEach((item) => { %>
         <%
           const itemWing = item.wing || 'ALL';
-          const imgCount = [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])].filter(Boolean))].length;
+          const itemImgs = [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])].filter(Boolean))];
+          const imgCount = itemImgs.length;
         %>
         <a href="/facilities/<%= item._id %>" class="card event-card" style="color:inherit;">
-          <img src="<%= item.image %>" alt="<%= item.title %>" class="event-card-img facility-img">
+          <% if (itemImgs.length > 1) { %>
+            <div class="mini-slider" data-mini-slider>
+              <% itemImgs.forEach((src, i) => { %>
+                <img src="<%= src %>" alt="<%= item.title %> photo <%= i + 1 %>" class="mini-slide <%= i === 0 ? 'active' : '' %>">
+              <% }) %>
+              <div class="mini-slider-dots" aria-hidden="true">
+                <% itemImgs.forEach((_, i) => { %>
+                  <span class="mini-slider-dot <%= i === 0 ? 'active' : '' %>"></span>
+                <% }) %>
+              </div>
+            </div>
+          <% } else { %>
+            <img src="<%= item.image %>" alt="<%= item.title %>" class="event-card-img facility-img">
+          <% } %>
           <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
             <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
               <span class="badge badge-info"><%= labels[item.category] || 'Facility' %></span>

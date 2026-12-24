@@ -151,25 +151,92 @@
     });
   });
 
-  // Facility detail multi-image gallery switcher
+  // Auto-sliding mini carousels on multi-photo facility cards (Home & Facilities pages)
+  document.querySelectorAll('[data-mini-slider]').forEach((slider) => {
+    const slides = Array.from(slider.querySelectorAll('.mini-slide'));
+    const dots = Array.from(slider.querySelectorAll('.mini-slider-dot'));
+    if (slides.length <= 1) return;
+    let current = 0;
+    let timer = null;
+
+    const show = (index) => {
+      slides[current].classList.remove('active');
+      if (dots[current]) dots[current].classList.remove('active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      if (dots[current]) dots[current].classList.add('active');
+    };
+
+    const start = () => {
+      stop();
+      timer = window.setInterval(() => show(current + 1), 3500);
+    };
+
+    const stop = () => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    slider.addEventListener('mouseenter', stop);
+    slider.addEventListener('mouseleave', start);
+    start();
+  });
+
+  // Facility detail multi-image gallery switcher + auto-slide
   const galleryStrip = document.querySelector('[data-gallery-strip]');
   if (galleryStrip) {
     const mainImg = document.querySelector('[data-gallery-main-img]');
     const mainLink = document.querySelector('[data-gallery-main-link]');
     const openBtn = document.querySelector('[data-gallery-open-btn]');
+    const detailSlider = document.querySelector('[data-detail-slider]');
+    const prevBtn = document.querySelector('[data-detail-prev]');
+    const nextBtn = document.querySelector('[data-detail-next]');
     const buttons = Array.from(galleryStrip.querySelectorAll('[data-gallery-thumb]'));
+    let idx = 0;
+    let timer = null;
 
-    buttons.forEach((btn) => {
+    const activate = (nextIdx) => {
+      if (buttons.length === 0) return;
+      idx = (nextIdx + buttons.length) % buttons.length;
+      const btn = buttons[idx];
+      const url = btn.getAttribute('data-gallery-thumb');
+      if (!url) return;
+      if (mainImg) mainImg.src = url;
+      if (mainLink) mainLink.href = url;
+      if (openBtn) openBtn.href = url;
+      buttons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+
+    const startAuto = () => {
+      if (buttons.length <= 1) return;
+      stopAuto();
+      timer = window.setInterval(() => activate(idx + 1), 4000);
+    };
+
+    const stopAuto = () => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    buttons.forEach((btn, i) => {
       btn.addEventListener('click', () => {
-        const url = btn.getAttribute('data-gallery-thumb');
-        if (!url) return;
-        if (mainImg) mainImg.src = url;
-        if (mainLink) mainLink.href = url;
-        if (openBtn) openBtn.href = url;
-        buttons.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
+        activate(i);
+        startAuto();
       });
     });
+
+    if (prevBtn) prevBtn.addEventListener('click', () => { activate(idx - 1); startAuto(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { activate(idx + 1); startAuto(); });
+    if (detailSlider) {
+      detailSlider.addEventListener('mouseenter', stopAuto);
+      detailSlider.addEventListener('mouseleave', startAuto);
+    }
+    startAuto();
   }
 
   // Delete / destructive action confirmation

@@ -213,8 +213,22 @@
 
       <div class="grid grid-3">
         <% _facilities.forEach((fac) => { %>
+          <% const _facImgs = [...new Set([fac.image, ...(Array.isArray(fac.images) ? fac.images : [])].filter(Boolean))]; %>
           <a href="/facilities/<%= fac._id %>" class="card event-card" style="color:inherit;">
-            <img src="<%= fac.image %>" alt="<%= fac.title %>" class="event-card-img facility-img" style="height:165px;">
+            <% if (_facImgs.length > 1) { %>
+              <div class="mini-slider" data-mini-slider style="height:185px;">
+                <% _facImgs.forEach((src, i) => { %>
+                  <img src="<%= src %>" alt="<%= fac.title %> photo <%= i + 1 %>" class="mini-slide <%= i === 0 ? 'active' : '' %>">
+                <% }) %>
+                <div class="mini-slider-dots" aria-hidden="true">
+                  <% _facImgs.forEach((_, i) => { %>
+                    <span class="mini-slider-dot <%= i === 0 ? 'active' : '' %>"></span>
+                  <% }) %>
+                </div>
+              </div>
+            <% } else { %>
+              <img src="<%= fac.image %>" alt="<%= fac.title %>" class="event-card-img facility-img" style="height:185px;">
+            <% } %>
             <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
               <h3 class="mb-0" style="font-size:1.02rem;"><%= fac.title %></h3>
               <% if (fac.description) { %>

@@ -378,7 +378,8 @@ function buildDefaultFacilities() {
       category: 'library',
       title: 'School Library & Reading Room',
       description: 'Curated academic books, reference volumes, newspapers, and quiet study space for students.',
-      image: '/images/facility-placeholder.svg',
+      image: '/images/library-1.jpg',
+      images: ['/images/library-1.jpg', '/images/library-2.jpg'],
       order: 3,
     },
     {
@@ -490,6 +491,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV5: true,
     defaultsSeededV6: true,
     defaultsSeededV7: true,
+    defaultsSeededV8: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -591,6 +593,19 @@ async function getOrCreateSiteSettingsDoc() {
         defaults.filter((o) => o.category === 'ssg').forEach((o) => doc.officials.push(o));
       }
       doc.defaultsSeededV7 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV8) {
+      if (Array.isArray(doc.facilities)) {
+        const lib = doc.facilities.find(
+          (f) => f.category === 'library' || /library/i.test(f.title || '')
+        );
+        if (lib && (!lib.image || lib.image === '/images/facility-placeholder.svg')) {
+          lib.image = '/images/library-1.jpg';
+          lib.images = ['/images/library-1.jpg', '/images/library-2.jpg'];
+        }
+      }
+      doc.defaultsSeededV8 = true;
       changed = true;
     }
     if (changed) {

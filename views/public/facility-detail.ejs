@@ -31,11 +31,14 @@
 
 <div class="container container-narrow">
   <article class="card mb-3">
-    <a href="<%= _gallery[0] %>" target="_blank" rel="noopener" title="Open full-size image" data-gallery-main-link>
-      <img src="<%= _gallery[0] %>" alt="<%= facility.title %>" class="facility-detail-img" data-gallery-main-img>
-    </a>
-
     <% if (_gallery.length > 1) { %>
+      <div class="detail-slider" data-detail-slider>
+        <a href="<%= _gallery[0] %>" target="_blank" rel="noopener" title="Open full-size image" data-gallery-main-link>
+          <img src="<%= _gallery[0] %>" alt="<%= facility.title %>" class="facility-detail-img" data-gallery-main-img>
+        </a>
+        <button type="button" class="carousel-control carousel-prev" data-detail-prev aria-label="Previous photo">&lsaquo;</button>
+        <button type="button" class="carousel-control carousel-next" data-detail-next aria-label="Next photo">&rsaquo;</button>
+      </div>
       <div class="facility-thumbs-bar" data-gallery-strip>
         <% _gallery.forEach((imgUrl, idx) => { %>
           <button type="button" class="facility-thumb-btn <%= idx === 0 ? 'active' : '' %>" data-gallery-thumb="<%= imgUrl %>" aria-label="Show photo <%= idx + 1 %>">
@@ -43,6 +46,10 @@
           </button>
         <% }) %>
       </div>
+    <% } else { %>
+      <a href="<%= _gallery[0] %>" target="_blank" rel="noopener" title="Open full-size image" data-gallery-main-link>
+        <img src="<%= _gallery[0] %>" alt="<%= facility.title %>" class="facility-detail-img" data-gallery-main-img>
+      </a>
     <% } %>
 
     <div class="card-body">

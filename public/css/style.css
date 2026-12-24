@@ -1737,6 +1737,61 @@ html, body {
   display: block;
 }
 
+/* ===== Auto-Sliding Multi-Image Facility Cards ===== */
+.mini-slider {
+  position: relative;
+  width: 100%;
+  height: 205px;
+  overflow: hidden;
+  background: var(--navy-dark);
+}
+
+.mini-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  pointer-events: none;
+}
+
+.mini-slide.active {
+  opacity: 1;
+}
+
+.mini-slider-dots {
+  position: absolute;
+  bottom: 0.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.35rem;
+  z-index: 2;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(9, 26, 43, 0.55);
+}
+
+.mini-slider-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mini-slider-dot.active {
+  background: var(--gold-light);
+  transform: scale(1.2);
+}
+
+.detail-slider {
+  position: relative;
+  background: var(--navy-dark);
+}
+
 .admin-gallery-strip {
   padding-top: 1rem;
   border-top: 1px dashed var(--border-strong);
