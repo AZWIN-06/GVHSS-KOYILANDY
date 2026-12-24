@@ -37,27 +37,6 @@
   </div>
 </section>
 
-<section class="codes-bar">
-  <div class="container codes-bar-inner">
-    <div class="code-item">
-      <span class="code-label">Established</span>
-      <span class="code-value"><%= _codes.establishedYear || '1924' %></span>
-    </div>
-    <div class="code-item">
-      <span class="code-label">School Code</span>
-      <span class="code-value"><%= _codes.schoolCode || '16046' %></span>
-    </div>
-    <div class="code-item">
-      <span class="code-label">HSS Code</span>
-      <span class="code-value"><%= _codes.hssCode || '10093' %></span>
-    </div>
-    <div class="code-item">
-      <span class="code-label">VHSE Code</span>
-      <span class="code-value"><%= _codes.vhseCode || '911012' %></span>
-    </div>
-  </div>
-</section>
-
 <section class="section">
   <div class="container">
     <div class="section-header">
@@ -68,12 +47,26 @@
     </div>
 
     <div class="grid grid-3">
+      <%
+        const _wingCodeMap = {
+          HS: { label: 'School Code', value: _codes.schoolCode || '16046' },
+          HSE: { label: 'HSS Code', value: _codes.hssCode || '10093' },
+          HSS: { label: 'HSS Code', value: _codes.hssCode || '10093' },
+          VHSE: { label: 'VHSE Code', value: _codes.vhseCode || '911012' },
+        };
+      %>
       <% _courses.forEach((course) => { %>
+        <% const _wingCode = _wingCodeMap[String(course.code || '').toUpperCase()] || null; %>
         <a href="/courses/<%= String(course.code || '').toLowerCase() %>" class="card course-card course-card-link">
           <div class="card-body" style="display:flex; flex-direction:column; height:100%;">
             <span class="course-code"><%= course.code %></span>
             <h3><%= course.title %></h3>
-            <p class="course-classes"><%= course.classes %></p>
+            <p class="course-classes" style="margin-bottom:<%= _wingCode ? '0.2rem' : '0.5rem' %>;"><%= course.classes %></p>
+            <% if (_wingCode) { %>
+              <p class="text-sm" style="margin:0 0 0.55rem; color:var(--navy); font-weight:700;">
+                <%= _wingCode.label %>: <span style="color:#926700;"><%= _wingCode.value %></span>
+              </p>
+            <% } %>
             <p class="text-muted text-sm"><%= course.summary %></p>
             <div class="course-branches">
               <% (course.branches || []).forEach((branch) => { %>
