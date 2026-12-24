@@ -340,6 +340,12 @@ const HSE_IMAGES = [
   '/images/hse-3.jpg',
 ];
 
+const VHSE_IMAGES = [
+  '/images/vhse-1.jpg',
+  '/images/vhse-2.jpg',
+  '/images/vhse-3.jpg',
+];
+
 const DEFAULT_COURSE_EXTRAS = {
   HS: {
     details:
@@ -369,6 +375,7 @@ const DEFAULT_COURSE_EXTRAS = {
     mission:
       'To blend classroom instruction with hands-on workshop training, practical internships, and value-based mentorship so every learner is career- and college-ready.',
     highlights: ['Practical Vocational Workshops', 'On-the-Job Skill Training', 'Computer & Commerce Trades', 'Higher Study & Career Eligibility'],
+    images: VHSE_IMAGES,
   },
 };
 
@@ -530,6 +537,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV10: true,
     defaultsSeededV11: true,
     defaultsSeededV12: true,
+    defaultsSeededV13: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -701,6 +709,17 @@ async function getOrCreateSiteSettingsDoc() {
         }
       }
       doc.defaultsSeededV12 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV13) {
+      if (Array.isArray(doc.courses)) {
+        const vhse = doc.courses.find((c) => String(c.code || '').toUpperCase() === 'VHSE');
+        if (vhse) {
+          const existing = Array.isArray(vhse.images) ? vhse.images : [];
+          vhse.images = [...new Set([...existing, ...VHSE_IMAGES])];
+        }
+      }
+      doc.defaultsSeededV13 = true;
       changed = true;
     }
     if (changed) {
