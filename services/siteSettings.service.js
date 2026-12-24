@@ -101,32 +101,32 @@ function buildDefaultClubs() {
 function buildDefaultOfficials() {
   return [
     {
-      category: 'education',
-      designation: 'Hon. Minister for General Education, Kerala',
-      name: 'Update Name',
-      organization: 'Government of Kerala',
-      phone: '',
-      email: '',
-      message: 'Update official message or office details from Admin → Site Settings → Officials & PTA.',
-      photo: '/images/official-placeholder.svg',
-      order: 1,
-    },
-    {
-      category: 'education',
-      designation: 'Director of General Education (DGE)',
-      name: 'Update Name',
-      organization: 'Directorate of General Education, Kerala',
+      category: 'state',
+      designation: "Hon'ble Chief Minister",
+      name: 'Shri. V. D. Satheesan',
+      organization: 'Government of Kerala, Thiruvananthapuram',
       phone: '',
       email: '',
       message: '',
-      photo: '/images/official-placeholder.svg',
+      photo: '/images/official-cm.jpg',
+      order: 1,
+    },
+    {
+      category: 'state',
+      designation: "Hon'ble Minister for General Education",
+      name: 'Adv. N. Samsudheen',
+      organization: 'Department of General Education, Government of Kerala',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-education-minister.png',
       order: 2,
     },
     {
       category: 'education',
-      designation: 'Deputy Director of Education (DDE), Kozhikode',
-      name: 'Update Name',
-      organization: 'General Education Department, Kozhikode',
+      designation: 'Additional Chief Secretary',
+      name: 'Mohammed Hanish APM IAS',
+      organization: 'General Education Department',
       phone: '',
       email: '',
       message: '',
@@ -135,14 +135,58 @@ function buildDefaultOfficials() {
     },
     {
       category: 'education',
-      designation: 'District Educational Officer (DEO)',
-      name: 'Update Name',
-      organization: 'General Education Department',
+      designation: 'Director of General Education',
+      name: 'Umesh NSK IAS',
+      organization: 'Directorate of General Education (DGE)',
       phone: '',
       email: '',
       message: '',
       photo: '/images/official-placeholder.svg',
       order: 4,
+    },
+    {
+      category: 'education',
+      designation: 'State Project Director',
+      name: 'Dr. K. Mohanakumar',
+      organization: 'Samagra Shiksha Kerala (SSK)',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 5,
+    },
+    {
+      category: 'education',
+      designation: 'Chief Executive Officer',
+      name: 'K. Anvar Sadath',
+      organization: 'KITE (Kerala Infrastructure and Technology for Education)',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 6,
+    },
+    {
+      category: 'education',
+      designation: 'Deputy Director of Education (DDE)',
+      name: 'Update DDE Name',
+      organization: 'District Level — Kozhikode',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 7,
+    },
+    {
+      category: 'education',
+      designation: 'AEO / DEO',
+      name: 'Update AEO / DEO Name',
+      organization: 'Educational Sub-District / District',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      order: 8,
     },
     {
       category: 'pta',
@@ -153,7 +197,7 @@ function buildDefaultOfficials() {
       email: '',
       message: 'Supporting student welfare and campus development in partnership with teachers and parents.',
       photo: '/images/official-placeholder.svg',
-      order: 5,
+      order: 9,
     },
     {
       category: 'pta',
@@ -164,7 +208,7 @@ function buildDefaultOfficials() {
       email: '',
       message: '',
       photo: '/images/official-placeholder.svg',
-      order: 6,
+      order: 10,
     },
     {
       category: 'pta',
@@ -175,7 +219,7 @@ function buildDefaultOfficials() {
       email: '',
       message: '',
       photo: '/images/official-placeholder.svg',
-      order: 7,
+      order: 11,
     },
     {
       category: 'other',
@@ -186,7 +230,7 @@ function buildDefaultOfficials() {
       email: '',
       message: 'Community representative supporting public education initiatives at GVHSS Koyilandy.',
       photo: '/images/official-placeholder.svg',
-      order: 8,
+      order: 12,
     },
   ];
 }
@@ -380,6 +424,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV3: true,
     defaultsSeededV4: true,
     defaultsSeededV5: true,
+    defaultsSeededV6: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -450,6 +495,19 @@ async function getOrCreateSiteSettingsDoc() {
         vhseCode: (doc.codes && doc.codes.vhseCode) || '911012',
       };
       doc.defaultsSeededV5 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV6) {
+      // Refresh State & Department Officials with the supplied Kerala Govt. leadership list
+      // while preserving any PTA / Other / SMC members already customized by the admin.
+      const keepMembers = (doc.officials || []).filter(
+        (o) => o.category === 'pta' || o.category === 'other'
+      );
+      const newLeaders = buildDefaultOfficials().filter(
+        (o) => o.category === 'state' || o.category === 'education'
+      );
+      doc.officials = [...newLeaders, ...keepMembers];
+      doc.defaultsSeededV6 = true;
       changed = true;
     }
     if (changed) {

@@ -55,7 +55,7 @@ const clubItemSchema = new mongoose.Schema({
 });
 
 const officialItemSchema = new mongoose.Schema({
-  category: { type: String, enum: ['education', 'pta', 'other'], default: 'education' },
+  category: { type: String, enum: ['state', 'education', 'pta', 'other'], default: 'education' },
   designation: { type: String, required: true, trim: true, maxlength: 160 },
   name: { type: String, required: true, trim: true, maxlength: 140 },
   organization: { type: String, trim: true, default: '', maxlength: 160 },
@@ -156,6 +156,10 @@ const siteSettingsSchema = new mongoose.Schema(
       default: false,
     },
     defaultsSeededV5: {
+      type: Boolean,
+      default: false,
+    },
+    defaultsSeededV6: {
       type: Boolean,
       default: false,
     },

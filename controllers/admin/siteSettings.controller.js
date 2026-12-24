@@ -466,7 +466,7 @@ async function createOfficial(req, res, next) {
     const doc = await getOrCreateSiteSettingsDoc();
     const name = String(req.body.name || '').trim();
     const designation = String(req.body.designation || '').trim();
-    const category = ['education', 'pta', 'other'].includes(req.body.category)
+    const category = ['state', 'education', 'pta', 'other'].includes(req.body.category)
       ? req.body.category
       : 'education';
 
@@ -514,7 +514,7 @@ async function updateOfficial(req, res, next) {
     }
 
     const oldPhoto = item.photo;
-    item.category = ['education', 'pta', 'other'].includes(req.body.category)
+    item.category = ['state', 'education', 'pta', 'other'].includes(req.body.category)
       ? req.body.category
       : item.category;
     item.designation = String(req.body.designation || item.designation).trim();

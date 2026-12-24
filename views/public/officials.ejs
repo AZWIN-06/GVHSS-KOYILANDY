@@ -1,131 +1,113 @@
 <div class="page-header">
-  <div class="container">
-    <h1 class="font-serif">Officials, PTA &amp; Leadership</h1>
-    <p>Education Department dignitaries, Parent-Teacher Association, and community representatives supporting GVHSS Koyilandy.</p>
+  <div class="container text-center">
+    <h1 class="font-serif leadership-page-title">Leadership &amp; Administration</h1>
+    <p>Government of Kerala, Department of General Education, PTA, and School Management supporting GVHSS Koyilandy.</p>
   </div>
 </div>
 
-<div class="container">
-  <section class="mb-3">
-    <div class="section-header">
-      <div>
-        <h2 class="font-serif">Education Department &amp; Dignitaries</h2>
-        <p class="section-subtitle">Department of General Education, Government of Kerala.</p>
+<div class="container leadership-section">
+  <% if (stateOfficials && stateOfficials.length > 0) { %>
+    <section class="mb-3">
+      <h2 class="leadership-subheading">Government of Kerala</h2>
+      <div class="leadership-grid leadership-grid-state">
+        <% stateOfficials.forEach((m) => { %>
+          <article class="leadership-card">
+            <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.name %>" class="leadership-img">
+            <div class="leadership-name"><%= m.name %></div>
+            <div class="leadership-role"><%= m.designation %></div>
+            <% if (m.organization) { %>
+              <div class="leadership-dept"><%= m.organization %></div>
+            <% } %>
+            <% if (m.message) { %>
+              <p class="text-sm text-muted mt-1 mb-0"><%= m.message %></p>
+            <% } %>
+            <% if (m.phone || m.email) { %>
+              <div class="leadership-contact text-sm">
+                <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
+                <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
+              </div>
+            <% } %>
+          </article>
+        <% }) %>
       </div>
-    </div>
+    </section>
+  <% } %>
 
-    <% if (educationOfficials && educationOfficials.length > 0) { %>
-      <div class="grid grid-4">
+  <% if (educationOfficials && educationOfficials.length > 0) { %>
+    <section class="mb-3">
+      <h2 class="leadership-subheading">Department Officials</h2>
+      <div class="leadership-grid">
         <% educationOfficials.forEach((m) => { %>
-          <article class="card principal-card">
-            <div class="principal-photo-wrap" style="height:210px;">
-              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.designation %>" class="principal-photo">
-              <span class="principal-wing-badge">EDU</span>
-            </div>
-            <div class="card-body">
-              <h3 class="mb-0" style="font-size:1.02rem;"><%= m.name %></h3>
-              <p class="principal-role"><%= m.designation %></p>
-              <% if (m.organization) { %>
-                <p class="text-sm text-muted mb-1"><%= m.organization %></p>
-              <% } %>
-              <% if (m.message) { %>
-                <p class="text-sm text-muted mb-2"><%= m.message %></p>
-              <% } %>
-              <% if (m.phone || m.email) { %>
-                <div class="principal-contact text-sm">
-                  <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
-                  <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
-                </div>
-              <% } %>
-            </div>
+          <article class="leadership-card">
+            <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.name %>" class="leadership-img">
+            <div class="leadership-name"><%= m.name %></div>
+            <div class="leadership-role"><%= m.designation %></div>
+            <% if (m.organization) { %>
+              <div class="leadership-dept"><%= m.organization %></div>
+            <% } %>
+            <% if (m.message) { %>
+              <p class="text-sm text-muted mt-1 mb-0"><%= m.message %></p>
+            <% } %>
+            <% if (m.phone || m.email) { %>
+              <div class="leadership-contact text-sm">
+                <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
+                <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
+              </div>
+            <% } %>
           </article>
         <% }) %>
       </div>
-    <% } else { %>
-      <div class="card">
-        <div class="empty-state">
-          <p class="mb-0">Education department officials can be added under Admin → Site Settings → Officials &amp; PTA.</p>
-        </div>
-      </div>
-    <% } %>
-  </section>
+    </section>
+  <% } %>
 
-  <section class="mb-3">
-    <div class="section-header">
-      <div>
-        <h2 class="font-serif">PTA Executive Committee</h2>
-        <p class="section-subtitle">Parent-Teacher Association &amp; Mother PTA leadership.</p>
-      </div>
-    </div>
-
-    <% if (ptaMembers && ptaMembers.length > 0) { %>
-      <div class="grid grid-3">
+  <% if (ptaMembers && ptaMembers.length > 0) { %>
+    <section class="mb-3">
+      <h2 class="leadership-subheading">PTA Executive Committee</h2>
+      <div class="leadership-grid">
         <% ptaMembers.forEach((m) => { %>
-          <article class="card principal-card">
-            <div class="principal-photo-wrap" style="height:210px;">
-              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.designation %>" class="principal-photo">
-              <span class="principal-wing-badge">PTA</span>
-            </div>
-            <div class="card-body">
-              <h3 class="mb-0"><%= m.name %></h3>
-              <p class="principal-role"><%= m.designation %></p>
-              <% if (m.organization) { %>
-                <p class="text-sm text-muted mb-1"><%= m.organization %></p>
-              <% } %>
-              <% if (m.message) { %>
-                <p class="text-sm text-muted mb-2"><%= m.message %></p>
-              <% } %>
-              <% if (m.phone || m.email) { %>
-                <div class="principal-contact text-sm">
-                  <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
-                  <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
-                </div>
-              <% } %>
-            </div>
+          <article class="leadership-card">
+            <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.name %>" class="leadership-img">
+            <div class="leadership-name"><%= m.name %></div>
+            <div class="leadership-role"><%= m.designation %></div>
+            <% if (m.organization) { %>
+              <div class="leadership-dept"><%= m.organization %></div>
+            <% } %>
+            <% if (m.message) { %>
+              <p class="text-sm text-muted mt-1 mb-0"><%= m.message %></p>
+            <% } %>
+            <% if (m.phone || m.email) { %>
+              <div class="leadership-contact text-sm">
+                <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
+                <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
+              </div>
+            <% } %>
           </article>
         <% }) %>
       </div>
-    <% } else { %>
-      <div class="card">
-        <div class="empty-state">
-          <p class="mb-0">No PTA members added yet.</p>
-        </div>
-      </div>
-    <% } %>
-  </section>
+    </section>
+  <% } %>
 
   <% if (otherMembers && otherMembers.length > 0) { %>
     <section>
-      <div class="section-header">
-        <div>
-          <h2 class="font-serif">Other Members &amp; SMC</h2>
-          <p class="section-subtitle">School Management Committee, local body representatives, and patrons.</p>
-        </div>
-      </div>
-
-      <div class="grid grid-3">
+      <h2 class="leadership-subheading">Other Members &amp; SMC</h2>
+      <div class="leadership-grid">
         <% otherMembers.forEach((m) => { %>
-          <article class="card principal-card">
-            <div class="principal-photo-wrap" style="height:210px;">
-              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.designation %>" class="principal-photo">
-              <span class="principal-wing-badge">SMC</span>
-            </div>
-            <div class="card-body">
-              <h3 class="mb-0"><%= m.name %></h3>
-              <p class="principal-role"><%= m.designation %></p>
-              <% if (m.organization) { %>
-                <p class="text-sm text-muted mb-1"><%= m.organization %></p>
-              <% } %>
-              <% if (m.message) { %>
-                <p class="text-sm text-muted mb-2"><%= m.message %></p>
-              <% } %>
-              <% if (m.phone || m.email) { %>
-                <div class="principal-contact text-sm">
-                  <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
-                  <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
-                </div>
-              <% } %>
-            </div>
+          <article class="leadership-card">
+            <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.name %>" class="leadership-img">
+            <div class="leadership-name"><%= m.name %></div>
+            <div class="leadership-role"><%= m.designation %></div>
+            <% if (m.organization) { %>
+              <div class="leadership-dept"><%= m.organization %></div>
+            <% } %>
+            <% if (m.message) { %>
+              <p class="text-sm text-muted mt-1 mb-0"><%= m.message %></p>
+            <% } %>
+            <% if (m.phone || m.email) { %>
+              <div class="leadership-contact text-sm">
+                <% if (m.phone) { %><div>&#128222; <%= m.phone %></div><% } %>
+                <% if (m.email) { %><div>&#9993; <a href="mailto:<%= m.email %>"><%= m.email %></a></div><% } %>
+              </div>
+            <% } %>
           </article>
         <% }) %>
       </div>

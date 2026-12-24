@@ -1707,3 +1707,93 @@ html, body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ===== Leadership & Administration (Circular Portrait Cards) ===== */
+.leadership-page-title {
+  display: inline-block;
+  border-bottom: 3px solid var(--gold);
+  padding-bottom: 0.35rem;
+}
+
+.leadership-section {
+  max-width: 1120px;
+}
+
+.leadership-subheading {
+  color: var(--navy);
+  font-size: 1.25rem;
+  margin: 2rem 0 1.2rem;
+  text-align: left;
+  border-left: 4px solid var(--gold);
+  padding-left: 0.7rem;
+}
+
+.leadership-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.leadership-grid-state {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 340px));
+  justify-content: center;
+}
+
+.leadership-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--navy);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.6rem 1.25rem;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.leadership-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.leadership-img {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 3px solid var(--gold);
+  box-shadow: 0 3px 10px rgba(15, 41, 66, 0.14);
+  margin: 0 auto 0.95rem;
+  background: var(--navy);
+}
+
+.leadership-name {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0.25rem 0;
+}
+
+.leadership-role {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #926700;
+  margin-bottom: 0.45rem;
+}
+
+.leadership-dept {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.leadership-contact {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}

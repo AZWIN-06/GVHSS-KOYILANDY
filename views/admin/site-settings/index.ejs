@@ -567,7 +567,8 @@
             <div class="form-group">
               <label>Group / Category</label>
               <select name="category">
-                <option value="education">Education Dept &amp; Dignitaries (Minister, DGE, DDE, DEO…)</option>
+                <option value="state">Government of Kerala (CM, Education Minister…)</option>
+                <option value="education">Department Officials (ACS, DGE, SSK, KITE, DDE, AEO/DEO…)</option>
                 <option value="pta">PTA Executive Committee</option>
                 <option value="other">Other Members / SMC / Local Body</option>
               </select>
@@ -619,7 +620,7 @@
             <div style="display:flex; align-items:center; gap:0.75rem;">
               <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="" class="avatar avatar-sm">
               <div>
-                <h3 class="mb-0"><%= m.name %> <span class="badge <%= m.category === 'education' ? 'badge-info' : m.category === 'pta' ? 'badge-success' : 'badge-neutral' %>"><%= m.category === 'education' ? 'Education Dept' : m.category === 'pta' ? 'PTA' : 'Other / SMC' %></span></h3>
+                <h3 class="mb-0"><%= m.name %> <span class="badge <%= m.category === 'state' ? 'badge-warning' : m.category === 'education' ? 'badge-info' : m.category === 'pta' ? 'badge-success' : 'badge-neutral' %>"><%= m.category === 'state' ? 'Govt. of Kerala' : m.category === 'education' ? 'Dept. Official' : m.category === 'pta' ? 'PTA' : 'Other / SMC' %></span></h3>
                 <span class="text-sm text-muted"><%= m.designation %></span>
               </div>
             </div>
@@ -635,7 +636,8 @@
                 <div class="form-group">
                   <label>Category</label>
                   <select name="category">
-                    <option value="education" <%= m.category === 'education' ? 'selected' : '' %>>Education Dept &amp; Dignitaries</option>
+                    <option value="state" <%= m.category === 'state' ? 'selected' : '' %>>Government of Kerala (State Leadership)</option>
+                    <option value="education" <%= m.category === 'education' ? 'selected' : '' %>>Department Officials</option>
                     <option value="pta" <%= m.category === 'pta' ? 'selected' : '' %>>PTA Executive Committee</option>
                     <option value="other" <%= m.category === 'other' ? 'selected' : '' %>>Other Members / SMC</option>
                   </select>
