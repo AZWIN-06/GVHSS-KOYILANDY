@@ -1617,8 +1617,10 @@ html, body {
   transform: scale(1.03);
 }
 
-/* Hide "View Details →" until mouse hovers inside the facility card */
-.event-card .course-more-link {
+/* Hide "View Details →" and "Explore HS/HSE/VHSE →" until mouse hovers inside the card */
+.event-card .course-more-link,
+.course-card .course-more-link,
+.course-card .wing-explore-btn {
   opacity: 0;
   visibility: hidden;
   transform: translateY(4px);
@@ -1626,19 +1628,30 @@ html, body {
 }
 
 .event-card:hover .course-more-link,
-.event-card:focus-visible .course-more-link {
+.event-card:focus-visible .course-more-link,
+.course-card:hover .course-more-link,
+.course-card:focus-visible .course-more-link,
+.course-card:hover .wing-explore-btn,
+.course-card:focus-within .wing-explore-btn {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
+}
+
+.event-card:hover .course-more-link,
+.course-card:hover .course-more-link {
   color: var(--navy);
 }
 
-.event-card:hover .course-more-link:hover {
+.event-card:hover .course-more-link:hover,
+.course-card:hover .course-more-link:hover {
   color: #926700;
 }
 
 @media (hover: none) {
-  .event-card .course-more-link {
+  .event-card .course-more-link,
+  .course-card .course-more-link,
+  .course-card .wing-explore-btn {
     opacity: 1;
     visibility: visible;
     transform: none;

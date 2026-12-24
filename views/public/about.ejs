@@ -22,34 +22,14 @@
 <div class="page-header">
   <div class="container">
     <h1 class="font-serif">About <%= _site.schoolName || 'GVHSS Koyilandy' %></h1>
+    <p style="margin:0.35rem 0 0; font-weight:700; color:var(--navy-light); font-size:0.95rem;">
+      Established: <span style="color:#926700;"><%= _codes.establishedYear || '1924' %></span>
+    </p>
     <p><%= _about.subtitle || 'Government Vocational Higher Secondary School, Koyilandy, Kozhikode District, Kerala' %></p>
   </div>
 </div>
 
 <div class="container">
-  <div class="card mb-3" style="border-top: 3px solid var(--gold);">
-    <div class="card-body">
-      <div class="grid grid-4" style="text-align:center;">
-        <div>
-          <div class="stat-label">Established</div>
-          <div class="stat-value" style="font-size:1.65rem;"><%= _codes.establishedYear || '1924' %></div>
-        </div>
-        <div>
-          <div class="stat-label">School Code (HS)</div>
-          <div class="stat-value" style="font-size:1.65rem;"><%= _codes.schoolCode || '16046' %></div>
-        </div>
-        <div>
-          <div class="stat-label">HSS Code</div>
-          <div class="stat-value" style="font-size:1.65rem;"><%= _codes.hssCode || '10093' %></div>
-        </div>
-        <div>
-          <div class="stat-label">VHSE Code</div>
-          <div class="stat-value" style="font-size:1.65rem;"><%= _codes.vhseCode || '911012' %></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="grid grid-2 mb-3">
     <div class="card">
       <div class="card-body">
@@ -100,7 +80,7 @@
               <% if (c.mission) { %>
                 <p class="text-sm mb-2"><strong>Mission:</strong> <span class="text-muted"><%= c.mission %></span></p>
               <% } %>
-              <a href="/courses/<%= String(c.code || '').toLowerCase() %>" class="btn btn-outline btn-sm" style="margin-top:auto; align-self:flex-start;">Explore <%= c.code %> &rarr;</a>
+              <a href="/courses/<%= String(c.code || '').toLowerCase() %>" class="btn btn-outline btn-sm wing-explore-btn" style="margin-top:auto; align-self:flex-start;">Explore <%= c.code %> &rarr;</a>
             </div>
           </article>
         <% }) %>
