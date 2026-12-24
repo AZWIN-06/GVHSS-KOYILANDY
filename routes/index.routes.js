@@ -3,7 +3,93 @@ const router = express.Router();
 const Slide = require('../models/Slide');
 const Event = require('../models/Event');
 const { getSiteSettings } = require('../services/siteSettings.service');
-const { isValidObjectId } = require('../utils/helpers');
+const { isValidObjectId, getBaseUrl } = require('../utils/helpers');
+
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+router.get('/robots.txt', (req, res) => {
+  const baseUrl = getBaseUrl(req);
+  res.type('text/plain').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /faculty',
+      'Disallow: /student',
+      'Disallow: /login',
+      'Disallow: /logout',
+      'Disallow: /forgot-password',
+      'Disallow: /reset-password',
+      '',
+      `Sitemap: ${baseUrl}/sitemap.xml`,
+      '',
+    ].join('\n')
+  );
+});
+
+router.get('/sitemap.xml', async (req, res, next) => {
+  try {
+    const baseUrl = getBaseUrl(req);
+    const [siteSettings, events] = await Promise.all([
+      getSiteSettings(),
+      Event.find({ isPublished: true }).select('_id updatedAt dateTime').sort({ dateTime: -1 }).lean(),
+    ]);
+
+    const today = new Date().toISOString().split('T')[0];
+    const urls = [
+      { loc: `${baseUrl}/`, changefreq: 'daily', priority: '1.0', lastmod: today },
+      { loc: `${baseUrl}/about`, changefreq: 'monthly', priority: '0.8', lastmod: today },
+      { loc: `${baseUrl}/facilities`, changefreq: 'monthly', priority: '0.8', lastmod: today },
+      { loc: `${baseUrl}/clubs`, changefreq: 'monthly', priority: '0.7', lastmod: today },
+      { loc: `${baseUrl}/officials`, changefreq: 'monthly', priority: '0.7', lastmod: today },
+      { loc: `${baseUrl}/events`, changefreq: 'weekly', priority: '0.8', lastmod: today },
+      { loc: `${baseUrl}/developers`, changefreq: 'yearly', priority: '0.4', lastmod: today },
+    ];
+
+    const courses = Array.isArray(siteSettings.courses) ? siteSettings.courses : [];
+    for (const c of courses) {
+      if (c && c.code) {
+        urls.push({
+          loc: `${baseUrl}/courses/${encodeURIComponent(String(c.code).toLowerCase())}`,
+          changefreq: 'monthly',
+          priority: '0.8',
+          lastmod: today,
+        });
+      }
+    }
+
+    for (const ev of events) {
+      const mod = ev.updatedAt || ev.dateTime;
+      urls.push({
+        loc: `${baseUrl}/events/${ev._id}`,
+        changefreq: 'weekly',
+        priority: '0.6',
+        lastmod: mod ? new Date(mod).toISOString().split('T')[0] : today,
+      });
+    }
+
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map(
+        (u) =>
+          `  <url><loc>${escapeXml(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`
+      ),
+      '</urlset>',
+    ].join('\n');
+
+    res.type('application/xml').send(xml);
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get('/', async (req, res, next) => {
   try {

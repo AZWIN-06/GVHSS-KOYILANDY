@@ -1,6 +1,73 @@
+<%
+  const _seoSite = (typeof siteSettings !== 'undefined' && siteSettings) ? siteSettings : {};
+  const _schoolTitle = _seoSite.schoolName || 'GVHSS Koyilandy';
+  const _pageTitle = typeof title !== 'undefined'
+    ? `${title} | ${_schoolTitle}`
+    : `${_schoolTitle} — Govt. Vocational Higher Secondary School, Koyilandy`;
+  const _metaDescription = (typeof metaDescription !== 'undefined' && metaDescription)
+    ? metaDescription
+    : 'Official website of Government Vocational Higher Secondary School (GVHSS) Koyilandy, Kozhikode, Kerala. High School (HS), Higher Secondary (HSE), VHSE courses, labs, library, NSS, NCC, SPC, events, and portal.';
+  const _canonical = (typeof canonicalUrl !== 'undefined' && canonicalUrl) ? canonicalUrl : '';
+  const _base = (typeof baseUrl !== 'undefined' && baseUrl) ? baseUrl : '';
+  const _rawHeroImg = (_seoSite.hero && _seoSite.hero.image) ? _seoSite.hero.image : '/images/school-campus.jpg';
+  const _ogImage = /^https?:\/\//i.test(_rawHeroImg) ? _rawHeroImg : `${_base}${_rawHeroImg}`;
+  const _office = _seoSite.office || {};
+%>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><%= typeof title !== 'undefined' ? `${title} | GVHSS Koyilandy` : 'GVHSS Koyilandy' %></title>
+<title><%= _pageTitle %></title>
+<meta name="description" content="<%= _metaDescription %>">
+<meta name="keywords" content="GVHSS Koyilandy, Government Vocational Higher Secondary School Koyilandy, Koyilandy school, VHSE Koyilandy, High School Koyilandy, HSE Koyilandy, HSS Koyilandy, Kozhikode government school, Kerala school, NSS, NCC, SPC">
+<meta name="robots" content="<%= (typeof isPrivatePage !== 'undefined' && isPrivatePage) ? 'noindex, nofollow' : 'index, follow' %>">
+<% if (_canonical) { %>
+  <link rel="canonical" href="<%= _canonical %>">
+<% } %>
+<% if (typeof googleSiteVerification !== 'undefined' && googleSiteVerification) { %>
+  <meta name="google-site-verification" content="<%= googleSiteVerification %>">
+<% } %>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="<%= _schoolTitle %>">
+<meta property="og:title" content="<%= _pageTitle %>">
+<meta property="og:description" content="<%= _metaDescription %>">
+<% if (_canonical) { %>
+  <meta property="og:url" content="<%= _canonical %>">
+<% } %>
+<% if (_ogImage) { %>
+  <meta property="og:image" content="<%= _ogImage %>">
+<% } %>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= _pageTitle %>">
+<meta name="twitter:description" content="<%= _metaDescription %>">
+<% if (_ogImage) { %>
+  <meta name="twitter:image" content="<%= _ogImage %>">
+<% } %>
+
+<% if (typeof currentPath !== 'undefined' && (currentPath === '/' || currentPath === '/about')) { %>
+  <script type="application/ld+json">
+    <%- JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'School',
+      name: 'Government Vocational Higher Secondary School, Koyilandy',
+      alternateName: ['GVHSS Koyilandy', 'Koyilandy VHSE', 'GVHSS'],
+      url: _base || undefined,
+      image: _ogImage || undefined,
+      description: _metaDescription,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: _office.address || 'Koyilandy',
+        addressLocality: 'Koyilandy',
+        addressRegion: 'Kerala',
+        postalCode: '673305',
+        addressCountry: 'IN',
+      },
+      email: _office.email || undefined,
+      telephone: _office.phone && !/update/i.test(_office.phone) ? _office.phone : undefined,
+    }) %>
+  </script>
+<% } %>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">

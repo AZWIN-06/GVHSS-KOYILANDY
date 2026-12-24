@@ -103,6 +103,14 @@ app.use(async (req, res, next) => {
   const siteSettings = await getSiteSettings();
   res.locals.siteSettings = siteSettings;
   res.locals.schoolName = siteSettings.schoolName || 'GVHSS Koyilandy';
+
+  const baseUrl = helpers.getBaseUrl(req);
+  res.locals.baseUrl = baseUrl;
+  res.locals.canonicalUrl = `${baseUrl}${req.path === '/' ? '' : req.path}`;
+  res.locals.googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION || '';
+  res.locals.isPrivatePage = /^\/(admin|faculty|student|login|logout|forgot-password|reset-password)(\/|$)/.test(
+    req.path
+  );
   next();
 });
 
