@@ -151,6 +151,27 @@
     });
   });
 
+  // Facility detail multi-image gallery switcher
+  const galleryStrip = document.querySelector('[data-gallery-strip]');
+  if (galleryStrip) {
+    const mainImg = document.querySelector('[data-gallery-main-img]');
+    const mainLink = document.querySelector('[data-gallery-main-link]');
+    const openBtn = document.querySelector('[data-gallery-open-btn]');
+    const buttons = Array.from(galleryStrip.querySelectorAll('[data-gallery-thumb]'));
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const url = btn.getAttribute('data-gallery-thumb');
+        if (!url) return;
+        if (mainImg) mainImg.src = url;
+        if (mainLink) mainLink.href = url;
+        if (openBtn) openBtn.href = url;
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  }
+
   // Delete / destructive action confirmation
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (e) => {

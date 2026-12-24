@@ -8,11 +8,18 @@
     campus: 'Campus',
     other: 'Other',
   };
+  const _gallery = (typeof galleryImages !== 'undefined' && Array.isArray(galleryImages) && galleryImages.length > 0)
+    ? galleryImages
+    : [facility.image].filter(Boolean);
+  const _facWing = facility.wing || 'ALL';
 %>
 <div class="page-header">
   <div class="container page-header-inner">
     <div>
-      <span class="badge badge-info"><%= labels[facility.category] || 'Facility' %></span>
+      <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+        <span class="badge badge-info"><%= labels[facility.category] || 'Facility' %></span>
+        <% if (_facWing !== 'ALL') { %><span class="badge badge-warning"><%= _facWing %> Department</span><% } %>
+      </div>
       <h1 class="font-serif mt-1"><%= facility.title %></h1>
       <% if (facility.description) { %>
         <p><%= facility.description %></p>
@@ -24,13 +31,24 @@
 
 <div class="container container-narrow">
   <article class="card mb-3">
-    <a href="<%= facility.image %>" target="_blank" rel="noopener" title="Open full-size image">
-      <img src="<%= facility.image %>" alt="<%= facility.title %>" class="facility-detail-img">
+    <a href="<%= _gallery[0] %>" target="_blank" rel="noopener" title="Open full-size image" data-gallery-main-link>
+      <img src="<%= _gallery[0] %>" alt="<%= facility.title %>" class="facility-detail-img" data-gallery-main-img>
     </a>
+
+    <% if (_gallery.length > 1) { %>
+      <div class="facility-thumbs-bar" data-gallery-strip>
+        <% _gallery.forEach((imgUrl, idx) => { %>
+          <button type="button" class="facility-thumb-btn <%= idx === 0 ? 'active' : '' %>" data-gallery-thumb="<%= imgUrl %>" aria-label="Show photo <%= idx + 1 %>">
+            <img src="<%= imgUrl %>" alt="<%= facility.title %> photo <%= idx + 1 %>">
+          </button>
+        <% }) %>
+      </div>
+    <% } %>
+
     <div class="card-body">
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
         <span class="course-code" style="margin:0;"><%= labels[facility.category] || 'Campus Facility' %></span>
-        <a href="<%= facility.image %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Full Image &nearr;</a>
+        <a href="<%= _gallery[0] %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-gallery-open-btn>Open Full Image &nearr;</a>
       </div>
 
       <h2 class="font-serif" style="font-size:1.35rem;">About this Facility</h2>

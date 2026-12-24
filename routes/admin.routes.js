@@ -10,7 +10,9 @@ const {
   uploadSlideImage,
   uploadSiteImage,
   handleUploadSingle,
+  handleUploadArray,
   finalizeUpload,
+  finalizeUploadMultiple,
 } = require('../middleware/upload');
 const {
   studentValidation,
@@ -197,8 +199,21 @@ router.post(
 router.post('/site-settings/about', siteSettingsCtrl.updateAbout);
 router.post('/site-settings/contact', siteSettingsCtrl.updateContactAndFooter);
 
-router.post('/site-settings/courses', siteSettingsCtrl.createCourse);
-router.post('/site-settings/courses/:courseId', siteSettingsCtrl.updateCourse);
+router.post(
+  '/site-settings/courses',
+  handleUploadArray(uploadSiteImage, 'images', 10, '/admin/site-settings?tab=courses'),
+  checkCsrf,
+  finalizeUploadMultiple('site', '/admin/site-settings?tab=courses'),
+  siteSettingsCtrl.createCourse
+);
+router.post(
+  '/site-settings/courses/:courseId',
+  handleUploadArray(uploadSiteImage, 'images', 10, '/admin/site-settings?tab=courses'),
+  checkCsrf,
+  finalizeUploadMultiple('site', '/admin/site-settings?tab=courses'),
+  siteSettingsCtrl.updateCourse
+);
+router.post('/site-settings/courses/:courseId/images/delete', siteSettingsCtrl.deleteCourseImage);
 router.post('/site-settings/courses/:courseId/delete', siteSettingsCtrl.deleteCourse);
 
 router.post('/site-settings/pillars', siteSettingsCtrl.createPillar);
@@ -271,18 +286,19 @@ router.post('/site-settings/developers/:developerId/delete', siteSettingsCtrl.de
 
 router.post(
   '/site-settings/facilities',
-  handleUploadSingle(uploadSiteImage, 'image', '/admin/site-settings?tab=facilities'),
+  handleUploadArray(uploadSiteImage, 'images', 10, '/admin/site-settings?tab=facilities'),
   checkCsrf,
-  finalizeUpload('site', '/admin/site-settings?tab=facilities'),
+  finalizeUploadMultiple('site', '/admin/site-settings?tab=facilities'),
   siteSettingsCtrl.createFacility
 );
 router.post(
   '/site-settings/facilities/:facilityId',
-  handleUploadSingle(uploadSiteImage, 'image', '/admin/site-settings?tab=facilities'),
+  handleUploadArray(uploadSiteImage, 'images', 10, '/admin/site-settings?tab=facilities'),
   checkCsrf,
-  finalizeUpload('site', '/admin/site-settings?tab=facilities'),
+  finalizeUploadMultiple('site', '/admin/site-settings?tab=facilities'),
   siteSettingsCtrl.updateFacility
 );
+router.post('/site-settings/facilities/:facilityId/images/delete', siteSettingsCtrl.deleteFacilityImage);
 router.post('/site-settings/facilities/:facilityId/delete', siteSettingsCtrl.deleteFacility);
 
 module.exports = router;

@@ -69,7 +69,7 @@
     </div>
   <% } %>
 
-  <div class="grid grid-2">
+  <div class="grid grid-2 mb-3">
     <div class="card">
       <div class="card-header">
         <h3>Key Highlights</h3>
@@ -89,7 +89,7 @@
           <p class="text-muted text-sm mb-0">Explore labs, library, clubs, and student activities tailored for <%= course.title %>.</p>
         <% } %>
         <div class="btn-group mt-3">
-          <a href="/facilities" class="btn btn-outline btn-sm">Explore Campus Facilities &rarr;</a>
+          <a href="/facilities?wing=<%= encodeURIComponent(String(course.code || '').toUpperCase() === 'HSS' ? 'HSE' : String(course.code || '').toUpperCase()) %>" class="btn btn-outline btn-sm"><%= course.code %> Facilities &rarr;</a>
           <a href="/clubs" class="btn btn-outline btn-sm">Clubs &amp; Units</a>
         </div>
       </div>
@@ -105,9 +105,9 @@
             <img src="<%= wingPrincipal.photo || '/images/principal-hse.svg' %>" alt="<%= wingPrincipal.name %>" class="avatar">
             <div>
               <h3 class="mb-0"><%= wingPrincipal.name %></h3>
-              <p class="principal-role mb-1"><%= wingPrincipal.designation %></p>
+              <p class="person-role-pill"><%= wingPrincipal.designation %></p>
               <% if (wingPrincipal.qualification) { %>
-                <p class="text-sm text-muted mb-0"><%= wingPrincipal.qualification %></p>
+                <p class="text-sm text-muted mb-0 mt-1"><%= wingPrincipal.qualification %></p>
               <% } %>
             </div>
           </div>
@@ -124,4 +124,61 @@
       </div>
     </div>
   </div>
+
+  <%
+    const _wingGallery = (typeof wingGallery !== 'undefined' && Array.isArray(wingGallery)) ? wingGallery : [];
+    const _wingFacilities = (typeof wingFacilities !== 'undefined' && Array.isArray(wingFacilities)) ? wingFacilities : [];
+  %>
+  <section class="mb-3">
+    <div class="section-header">
+      <div>
+        <h2 class="font-serif"><%= course.code %> Photo Gallery</h2>
+        <p class="section-subtitle">Photos specifically matched to the <%= course.title %> (<%= course.code %>) department.</p>
+      </div>
+      <a href="/facilities?wing=<%= encodeURIComponent(String(course.code || '').toUpperCase() === 'HSS' ? 'HSE' : String(course.code || '').toUpperCase()) %>" class="btn btn-outline btn-sm">View <%= course.code %> Facilities &rarr;</a>
+    </div>
+
+    <% if (_wingGallery.length > 0) { %>
+      <div class="wing-gallery-grid mb-3">
+        <% _wingGallery.forEach((item, idx) => { %>
+          <article class="card event-card">
+            <a href="<%= item.facilityId ? ('/facilities/' + item.facilityId) : item.url %>" <%= item.facilityId ? '' : 'target="_blank" rel="noopener"' %> title="Open full image">
+              <img src="<%= item.url %>" alt="<%= item.caption || (course.code + ' photo ' + (idx + 1)) %>" class="wing-gallery-img">
+            </a>
+            <div class="card-body" style="padding:0.8rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+              <span class="text-sm" style="font-weight:600; color:var(--navy);"><%= item.caption || `${course.code} Photo ${idx + 1}` %></span>
+              <span class="badge badge-info"><%= course.code %></span>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="card">
+        <div class="empty-state">
+          <h3>No <%= course.code %> photos uploaded yet</h3>
+          <p class="mb-0">Admins can upload one or more <strong><%= course.code %></strong> photos under <strong>Admin → Site Settings → Courses</strong> (or tag Facilities as <strong><%= course.code %></strong>).</p>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (_wingFacilities.length > 0) { %>
+      <div class="grid grid-3">
+        <% _wingFacilities.forEach((fac) => { %>
+          <% const fCount = [...new Set([fac.image, ...(Array.isArray(fac.images) ? fac.images : [])].filter(Boolean))].length; %>
+          <a href="/facilities/<%= fac._id %>" class="card event-card" style="color:inherit;">
+            <img src="<%= fac.image %>" alt="<%= fac.title %>" class="event-card-img facility-img">
+            <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+                <span class="badge badge-info"><%= course.code %></span>
+                <% if (fCount > 1) { %><span class="badge badge-neutral"><%= fCount %> Photos</span><% } %>
+              </div>
+              <h3 class="mb-1"><%= fac.title %></h3>
+              <% if (fac.description) { %><p class="text-sm text-muted mb-2"><%= fac.description %></p><% } %>
+              <span class="course-more-link" style="padding-top:0.25rem;">View Details &rarr;</span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
 </div>

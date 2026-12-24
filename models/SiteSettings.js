@@ -10,6 +10,7 @@ const courseItemSchema = new mongoose.Schema({
   mission: { type: String, trim: true, default: '', maxlength: 1000 },
   highlights: { type: [String], default: [] },
   branches: { type: [String], default: [] },
+  images: { type: [String], default: [] },
   order: { type: Number, default: 0 },
 });
 
@@ -19,10 +20,16 @@ const facilityItemSchema = new mongoose.Schema({
     enum: ['labs', 'library', 'classrooms', 'stage', 'sports', 'campus', 'other'],
     default: 'campus',
   },
+  wing: {
+    type: String,
+    enum: ['ALL', 'HS', 'HSE', 'VHSE'],
+    default: 'ALL',
+  },
   title: { type: String, required: true, trim: true, maxlength: 140 },
   description: { type: String, trim: true, default: '', maxlength: 300 },
   details: { type: String, trim: true, default: '', maxlength: 3000 },
   image: { type: String, required: true },
+  images: { type: [String], default: [] },
   order: { type: Number, default: 0 },
 });
 

@@ -15,9 +15,9 @@
 <div class="container">
   <div class="btn-group mb-3">
     <a href="/admin/site-settings?tab=hero" class="btn btn-sm <%= activeTab === 'hero' ? 'btn-primary' : 'btn-outline' %>">Hero &amp; Background</a>
-    <a href="/admin/site-settings?tab=courses" class="btn btn-sm <%= activeTab === 'courses' ? 'btn-primary' : 'btn-outline' %>">Courses (<%= settings.courses.length %>)</a>
+    <a href="/admin/site-settings?tab=courses" class="btn btn-sm <%= activeTab === 'courses' ? 'btn-primary' : 'btn-outline' %>">Courses (<%= (settings.courses || []).length %>)</a>
     <a href="/admin/site-settings?tab=about" class="btn btn-sm <%= activeTab === 'about' ? 'btn-primary' : 'btn-outline' %>">About &amp; Highlights</a>
-    <a href="/admin/site-settings?tab=principals" class="btn btn-sm <%= activeTab === 'principals' ? 'btn-primary' : 'btn-outline' %>">Principals (<%= settings.principals.length %>)</a>
+    <a href="/admin/site-settings?tab=principals" class="btn btn-sm <%= activeTab === 'principals' ? 'btn-primary' : 'btn-outline' %>">Principals (<%= (settings.principals || []).length %>)</a>
     <a href="/admin/site-settings?tab=clubs" class="btn btn-sm <%= activeTab === 'clubs' ? 'btn-primary' : 'btn-outline' %>">Clubs &amp; Units (<%= (settings.clubs || []).length %>)</a>
     <a href="/admin/site-settings?tab=officials" class="btn btn-sm <%= activeTab === 'officials' ? 'btn-primary' : 'btn-outline' %>">Officials &amp; PTA (<%= (settings.officials || []).length %>)</a>
     <a href="/admin/site-settings?tab=facilities" class="btn btn-sm <%= activeTab === 'facilities' ? 'btn-primary' : 'btn-outline' %>">Facilities (<%= (settings.facilities || []).length %>)</a>
@@ -75,7 +75,7 @@
 
             <div class="form-group full">
               <label>Current Hero Background Preview</label>
-              <img src="<%= settings.hero.image %>" alt="Hero background" style="width:100%; max-height:260px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+              <img src="<%= (settings.hero && settings.hero.image) || '/images/school-campus.jpg' %>" alt="Hero background" style="width:100%; max-height:280px; object-fit:contain; background:var(--navy-dark); border-radius:8px; border:1px solid var(--border);">
               <span class="form-hint">This background image is always displayed at the top of the homepage (main gate / campus banner). Active carousel slides from <a href="/admin/slides">Slides</a> appear in the moving gallery section at the bottom of the homepage.</span>
             </div>
           </div>
@@ -94,7 +94,7 @@
         <h3>Add New Course</h3>
       </div>
       <div class="card-body">
-        <form action="/admin/site-settings/courses" method="POST">
+        <form action="/admin/site-settings/courses" method="POST" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="form-grid">
             <div class="form-group">
@@ -111,7 +111,7 @@
             </div>
             <div class="form-group">
               <label for="newCourseOrder">Display Order</label>
-              <input type="number" id="newCourseOrder" name="order" value="<%= settings.courses.length %>">
+              <input type="number" id="newCourseOrder" name="order" value="<%= (settings.courses || []).length %>">
             </div>
             <div class="form-group full">
               <label for="newCourseSummary">Short Description</label>
@@ -137,6 +137,11 @@
               <label for="newCourseHighlights">Key Highlights (comma-separated)</label>
               <input type="text" id="newCourseHighlights" name="highlights" placeholder="e.g. Smart Classrooms, Science Labs, Career Guidance">
             </div>
+            <div class="form-group full">
+              <label for="newCourseImages">Wing Gallery Photos (select one or multiple images — shown ONLY on this wing's page)</label>
+              <input type="file" id="newCourseImages" name="images" accept="image/*" multiple>
+              <span class="form-hint">You can select up to 10 images at once (JPEG/PNG/WEBP/GIF, max 5 MB each).</span>
+            </div>
           </div>
           <div class="mt-2">
             <button type="submit" class="btn btn-primary">+ Add Course</button>
@@ -146,17 +151,18 @@
     </div>
 
     <div class="grid grid-1" style="gap:1rem;">
-      <% settings.courses.sort((a,b) => (a.order||0) - (b.order||0)).forEach((c) => { %>
+      <% [...(settings.courses || [])].sort((a,b) => (a.order||0) - (b.order||0)).forEach((c) => { %>
+        <% const courseImages = Array.isArray(c.images) ? c.images : []; %>
         <div class="card">
           <div class="card-header">
-            <h3><span class="badge badge-info"><%= c.code %></span> <%= c.title %></h3>
+            <h3><span class="badge badge-info"><%= c.code %></span> <%= c.title %> <span class="badge badge-neutral"><%= courseImages.length %> Photo<%= courseImages.length === 1 ? '' : 's' %></span></h3>
             <form action="/admin/site-settings/courses/<%= c._id %>/delete" method="POST" class="inline-form" data-confirm="Delete course '<%= c.title %>'?">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button type="submit" class="btn btn-sm btn-danger">Delete</button>
             </form>
           </div>
           <div class="card-body">
-            <form action="/admin/site-settings/courses/<%= c._id %>" method="POST">
+            <form action="/admin/site-settings/courses/<%= c._id %>" method="POST" enctype="multipart/form-data">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <div class="form-grid">
                 <div class="form-group">
@@ -199,12 +205,39 @@
                   <label>Key Highlights (comma-separated)</label>
                   <input type="text" name="highlights" value="<%= Array.isArray(c.highlights) ? c.highlights.join(', ') : '' %>">
                 </div>
+                <div class="form-group full">
+                  <label>Add <%= c.code %> Wing Gallery Photos (select one or multiple — adds to existing photos)</label>
+                  <input type="file" name="images" accept="image/*" multiple>
+                  <span class="form-hint">Images uploaded here appear strictly on the <strong><%= c.code %></strong> page (/courses/<%= String(c.code || '').toLowerCase() %>). Up to 10 files per upload, max 5 MB each.</span>
+                </div>
               </div>
               <div class="btn-group mt-2">
                 <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
                 <a href="/courses/<%= String(c.code || '').toLowerCase() %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Preview /courses/<%= String(c.code || '').toLowerCase() %> &nearr;</a>
               </div>
             </form>
+
+            <% if (courseImages.length > 0) { %>
+              <div class="admin-gallery-strip mt-3">
+                <div class="text-sm" style="font-weight:700; color:var(--navy); margin-bottom:0.5rem;">
+                  Uploaded <%= c.code %> Photos (<%= courseImages.length %>)
+                </div>
+                <div class="admin-gallery-grid">
+                  <% courseImages.forEach((imgUrl, idx) => { %>
+                    <div class="admin-gallery-item">
+                      <a href="<%= imgUrl %>" target="_blank" rel="noopener" title="Open full photo">
+                        <img src="<%= imgUrl %>" alt="<%= c.code %> photo <%= idx + 1 %>">
+                      </a>
+                      <form action="/admin/site-settings/courses/<%= c._id %>/images/delete" method="POST" data-confirm="Remove this photo from <%= c.code %>?">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="imageUrl" value="<%= imgUrl %>">
+                        <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Remove</button>
+                      </form>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
           </div>
         </div>
       <% }) %>
@@ -285,7 +318,7 @@
     </div>
 
     <div class="grid grid-1" style="gap:1rem;">
-      <% settings.pillars.forEach((p) => { %>
+      <% (settings.pillars || []).forEach((p) => { %>
         <div class="card">
           <div class="card-header">
             <h3><%= p.title %></h3>
@@ -331,7 +364,7 @@
               <input type="text" name="wing" required placeholder="e.g. HSE, HS, VHSE">
             </div>
             <div class="form-group">
-              <label>Designation <span class="req">*</span></label>
+              <label>Role / Designation <span class="req">*</span></label>
               <input type="text" name="designation" required placeholder="e.g. Principal (Higher Secondary)">
             </div>
             <div class="form-group">
@@ -352,16 +385,10 @@
             </div>
             <div class="form-group">
               <label>Display Order</label>
-              <input type="number" name="order" value="<%= settings.principals.length %>">
-            </div>
-            <div class="form-group full">
-              <label class="checkbox-row">
-                <input type="checkbox" name="showPhoto" checked data-official-photo-toggle="photo">
-                <span>Key Role Person — Show &amp; require profile photo (President, Secretary, Chairperson, Minister, etc.)</span>
-              </label>
+              <input type="number" name="order" value="<%= (settings.principals || []).length %>">
             </div>
             <div class="form-group">
-              <label>Portrait Photo <span class="req" data-photo-req-star>*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <label>Portrait Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
               <input type="file" name="photo" accept="image/*" required>
             </div>
             <div class="form-group full">
@@ -377,14 +404,14 @@
     </div>
 
     <div class="grid grid-1" style="gap:1rem;">
-      <% settings.principals.sort((a,b) => (a.order||0) - (b.order||0)).forEach((p) => { %>
+      <% [...(settings.principals || [])].sort((a,b) => (a.order||0) - (b.order||0)).forEach((p) => { %>
         <div class="card">
           <div class="card-header">
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <img src="<%= p.photo || '/images/principal-hse.svg' %>" alt="" class="avatar avatar-sm">
+              <img src="<%= p.photo || '/images/principal-hse.svg' %>" alt="<%= p.name || 'Principal' %>" class="avatar avatar-sm">
               <div>
-                <h3 class="mb-0"><%= p.name %> <span class="badge badge-info"><%= p.wing %></span></h3>
-                <span class="text-sm text-muted"><%= p.designation %></span>
+                <h3 class="mb-0"><%= p.name || 'Principal' %> <span class="badge badge-info"><%= p.wing %></span></h3>
+                <span class="text-sm text-muted"><strong>Role:</strong> <%= p.designation || 'Principal' %></span>
               </div>
             </div>
             <form action="/admin/site-settings/principals/<%= p._id %>/delete" method="POST" class="inline-form" data-confirm="Delete principal '<%= p.name %>'?">
@@ -401,7 +428,7 @@
                   <input type="text" name="wing" value="<%= p.wing %>" required>
                 </div>
                 <div class="form-group">
-                  <label>Designation</label>
+                  <label>Role / Designation</label>
                   <input type="text" name="designation" value="<%= p.designation %>" required>
                 </div>
                 <div class="form-group">
@@ -427,12 +454,6 @@
                 <div class="form-group">
                   <label>Replace Photo (optional)</label>
                   <input type="file" name="photo" accept="image/*">
-                </div>
-                <div class="form-group full">
-                  <label class="checkbox-row">
-                    <input type="checkbox" name="showPhoto" <%= m.showPhoto !== false ? 'checked' : '' %>>
-                    <span>Key Role Person — Show profile photo card (uncheck for clean text-only member row)</span>
-                  </label>
                 </div>
                 <div class="form-group full">
                   <label>Short Message</label>
@@ -640,7 +661,7 @@
               <% if (m.showPhoto !== false) { %>
                 <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="" class="avatar avatar-sm">
               <% } else { %>
-                <span class="avatar avatar-sm" style="font-size:0.8rem;"><%= m.name.charAt(0).toUpperCase() %></span>
+                <span class="avatar avatar-sm" style="font-size:0.8rem;"><%= (m.name || '?').charAt(0).toUpperCase() %></span>
               <% } %>
               <div>
                 <h3 class="mb-0">
@@ -724,7 +745,7 @@
   <% if (activeTab === 'facilities') { %>
     <div class="card mb-3">
       <div class="card-header">
-        <h3>Add Campus Facility Photo (Labs, Library, Classrooms, Stage, Sports…)</h3>
+        <h3>Add Campus Facility Photos (Labs, Library, Classrooms, Stage, Sports…)</h3>
         <a href="/facilities" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Preview /facilities &nearr;</a>
       </div>
       <div class="card-body">
@@ -744,6 +765,16 @@
               </select>
             </div>
             <div class="form-group">
+              <label>Department / Wing Match</label>
+              <select name="wing">
+                <option value="ALL">All Wings (Shared Campus Facility)</option>
+                <option value="HS">HS — High School Only</option>
+                <option value="HSE">HSE / HSS — Higher Secondary Only</option>
+                <option value="VHSE">VHSE — Vocational Higher Secondary Only</option>
+              </select>
+              <span class="form-hint">Choose HS, HSE, or VHSE so these photos also appear ONLY inside that department's page.</span>
+            </div>
+            <div class="form-group">
               <label>Title <span class="req">*</span></label>
               <input type="text" name="title" required placeholder="e.g. Physics Lab, School Library">
             </div>
@@ -751,9 +782,10 @@
               <label>Display Order</label>
               <input type="number" name="order" value="<%= (settings.facilities || []).length + 1 %>">
             </div>
-            <div class="form-group">
-              <label>Facility Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
-              <input type="file" name="image" accept="image/*" required>
+            <div class="form-group full">
+              <label>Facility Photos <span class="req">*</span> (select one or multiple images, max 5 MB each)</label>
+              <input type="file" name="images" accept="image/*" multiple required>
+              <span class="form-hint">Hold Ctrl/Cmd (or select multiple on mobile) to upload up to 10 photos at once.</span>
             </div>
             <div class="form-group full">
               <label>Short Sentence (shown on Home &amp; Gallery card)</label>
@@ -765,7 +797,7 @@
             </div>
           </div>
           <div class="mt-2">
-            <button type="submit" class="btn btn-primary">+ Add Facility Photo</button>
+            <button type="submit" class="btn btn-primary">+ Add Facility Photos</button>
           </div>
         </form>
       </div>
@@ -773,12 +805,21 @@
 
     <div class="grid grid-1" style="gap:1rem;">
       <% [...(settings.facilities || [])].sort((a,b) => (a.order||0) - (b.order||0)).forEach((fac) => { %>
+        <%
+          const facImages = [...new Set([fac.image, ...(Array.isArray(fac.images) ? fac.images : [])].filter(Boolean))];
+          const facWing = fac.wing || 'ALL';
+        %>
         <div class="card">
           <div class="card-header">
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <img src="<%= fac.image %>" alt="" class="thumb">
+              <img src="<%= fac.image %>" alt="<%= fac.title %>" class="thumb">
               <div>
-                <h3 class="mb-0"><%= fac.title %> <span class="badge badge-info"><%= fac.category %></span></h3>
+                <h3 class="mb-0">
+                  <%= fac.title %>
+                  <span class="badge badge-info"><%= fac.category %></span>
+                  <span class="badge <%= facWing === 'ALL' ? 'badge-neutral' : 'badge-warning' %>"><%= facWing === 'ALL' ? 'All Wings' : facWing %></span>
+                  <span class="badge badge-neutral"><%= facImages.length %> Photo<%= facImages.length === 1 ? '' : 's' %></span>
+                </h3>
               </div>
             </div>
             <form action="/admin/site-settings/facilities/<%= fac._id %>/delete" method="POST" class="inline-form" data-confirm="Delete facility '<%= fac.title %>'?">
@@ -799,6 +840,15 @@
                   </select>
                 </div>
                 <div class="form-group">
+                  <label>Department / Wing Match</label>
+                  <select name="wing">
+                    <option value="ALL" <%= facWing === 'ALL' ? 'selected' : '' %>>All Wings (Shared Campus)</option>
+                    <option value="HS" <%= facWing === 'HS' ? 'selected' : '' %>>HS — High School Only</option>
+                    <option value="HSE" <%= facWing === 'HSE' ? 'selected' : '' %>>HSE / HSS — Higher Secondary Only</option>
+                    <option value="VHSE" <%= facWing === 'VHSE' ? 'selected' : '' %>>VHSE — Vocational Higher Secondary Only</option>
+                  </select>
+                </div>
+                <div class="form-group">
                   <label>Title</label>
                   <input type="text" name="title" value="<%= fac.title %>" required>
                 </div>
@@ -806,9 +856,9 @@
                   <label>Display Order</label>
                   <input type="number" name="order" value="<%= fac.order || 0 %>">
                 </div>
-                <div class="form-group">
-                  <label>Replace Photo (optional)</label>
-                  <input type="file" name="image" accept="image/*">
+                <div class="form-group full">
+                  <label>Add More Photos (optional — keeps existing photos, select one or multiple)</label>
+                  <input type="file" name="images" accept="image/*" multiple>
                 </div>
                 <div class="form-group full">
                   <label>Short Sentence (shown on Home &amp; Gallery card)</label>
@@ -824,6 +874,32 @@
                 <a href="/facilities/<%= fac._id %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Preview Page &nearr;</a>
               </div>
             </form>
+
+            <% if (facImages.length > 0) { %>
+              <div class="admin-gallery-strip mt-3">
+                <div class="text-sm" style="font-weight:700; color:var(--navy); margin-bottom:0.5rem;">
+                  Uploaded Photos (<%= facImages.length %>)
+                </div>
+                <div class="admin-gallery-grid">
+                  <% facImages.forEach((imgUrl, idx) => { %>
+                    <div class="admin-gallery-item">
+                      <a href="<%= imgUrl %>" target="_blank" rel="noopener" title="Open full photo">
+                        <img src="<%= imgUrl %>" alt="<%= fac.title %> photo <%= idx + 1 %>">
+                      </a>
+                      <% if (facImages.length > 1) { %>
+                        <form action="/admin/site-settings/facilities/<%= fac._id %>/images/delete" method="POST" data-confirm="Remove this photo from '<%= fac.title %>'?">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <input type="hidden" name="imageUrl" value="<%= imgUrl %>">
+                          <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Remove</button>
+                        </form>
+                      <% } else { %>
+                        <span class="text-sm text-muted text-center" style="display:block; padding:0.25rem 0;">Cover Photo</span>
+                      <% } %>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
           </div>
         </div>
       <% }) %>
@@ -877,10 +953,10 @@
         <div class="card">
           <div class="card-header">
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <img src="<%= dev.photo || '/images/developer-placeholder.svg' %>" alt="" class="avatar avatar-sm">
+              <img src="<%= dev.photo || '/images/developer-placeholder.svg' %>" alt="<%= dev.name || 'Developer' %>" class="avatar avatar-sm">
               <div>
-                <h3 class="mb-0"><%= dev.name %> <span class="badge badge-info">UNIT 713</span></h3>
-                <span class="text-sm text-muted"><%= dev.role %></span>
+                <h3 class="mb-0"><%= dev.name || 'Developer' %> <span class="badge badge-info">UNIT 713</span></h3>
+                <span class="text-sm text-muted"><strong>Role:</strong> <%= dev.role || 'Developer' %></span>
               </div>
             </div>
             <form action="/admin/site-settings/developers/<%= dev._id %>/delete" method="POST" class="inline-form" data-confirm="Delete developer '<%= dev.name %>'?">
@@ -915,12 +991,6 @@
                 <div class="form-group">
                   <label>Replace Photo (optional)</label>
                   <input type="file" name="photo" accept="image/*">
-                </div>
-                <div class="form-group full">
-                  <label class="checkbox-row">
-                    <input type="checkbox" name="showPhoto" <%= m.showPhoto !== false ? 'checked' : '' %>>
-                    <span>Key Role Person — Show profile photo card (uncheck for clean text-only member row)</span>
-                  </label>
                 </div>
               </div>
               <div class="mt-2">

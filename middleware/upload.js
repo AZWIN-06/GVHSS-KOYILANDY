@@ -103,6 +103,25 @@ function handleUploadSingle(uploader, fieldName, redirectFallback) {
   };
 }
 
+function handleUploadArray(uploader, fieldName, maxCount, redirectFallback) {
+  return (req, res, next) => {
+    uploader.array(fieldName, maxCount || 10)(req, res, (err) => {
+      if (!err) return next();
+      let msg = err.message || 'File upload failed.';
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          msg = 'One of the uploaded images is too large. Maximum allowed size is 5 MB per image.';
+        } else if (err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT') {
+          msg = `You can upload up to ${maxCount || 10} images at once.`;
+        }
+      }
+      if (req.flash) req.flash('error', msg);
+      const back = req.get('referer') || redirectFallback || '/';
+      return res.redirect(back);
+    });
+  };
+}
+
 // Run AFTER checkCsrf so rejected CSRF requests never upload files to Cloudinary
 function finalizeUpload(subdir, redirectFallback) {
   return async (req, res, next) => {
@@ -123,6 +142,29 @@ function finalizeUpload(subdir, redirectFallback) {
   };
 }
 
+// Run AFTER checkCsrf so rejected CSRF requests never upload files to Cloudinary
+function finalizeUploadMultiple(subdir, redirectFallback) {
+  return async (req, res, next) => {
+    const files = Array.isArray(req.files) ? req.files : [];
+    if (files.length === 0) return next();
+    try {
+      for (const file of files) {
+        if (isCloudinaryConfigured() && file.buffer) {
+          file.publicUrl = await uploadBufferToCloudinary(file, subdir);
+        } else if (file.filename) {
+          file.publicUrl = `/uploads/${subdir}/${file.filename}`;
+        }
+      }
+      return next();
+    } catch (err) {
+      console.error('[Upload Error]', err.message);
+      if (req.flash) req.flash('error', 'Failed to upload one or more images. Please try again.');
+      const back = req.get('referer') || redirectFallback || '/';
+      return res.redirect(back);
+    }
+  };
+}
+
 const uploadEventImage = createImageUploader('events');
 const uploadSlideImage = createImageUploader('slides');
 const uploadProfilePhoto = createImageUploader('photos');
@@ -134,6 +176,8 @@ module.exports = {
   uploadProfilePhoto,
   uploadSiteImage,
   handleUploadSingle,
+  handleUploadArray,
   finalizeUpload,
+  finalizeUploadMultiple,
   isCloudinaryConfigured,
 };

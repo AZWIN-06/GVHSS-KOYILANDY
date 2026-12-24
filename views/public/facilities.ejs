@@ -9,19 +9,41 @@
     campus: 'Campus',
     other: 'Other',
   };
+  const wingLabels = {
+    all: 'All Wings',
+    HS: 'HS Only',
+    HSE: 'HSE / HSS Only',
+    VHSE: 'VHSE Only',
+  };
+  const _activeWing = (typeof activeWing !== 'undefined' && activeWing) ? activeWing : 'all';
+  const buildFacilityFilterUrl = (cat, wing) => {
+    const params = [];
+    if (cat && cat !== 'all') params.push(`category=${encodeURIComponent(cat)}`);
+    if (wing && wing !== 'all') params.push(`wing=${encodeURIComponent(wing)}`);
+    return params.length ? `/facilities?${params.join('&')}` : '/facilities';
+  };
 %>
 <div class="page-header">
   <div class="container">
     <h1 class="font-serif">Campus Facilities</h1>
-    <p>Explore our laboratories, library, smart classrooms, stage, playground, and campus spaces at GVHSS Koyilandy.</p>
+    <p>Explore our laboratories, library, smart classrooms, stage, playground, and department-matched campus spaces at GVHSS Koyilandy.</p>
   </div>
 </div>
 
 <div class="container">
+  <div class="btn-group mb-2">
+    <span class="text-sm" style="font-weight:700; color:var(--navy); margin-right:0.25rem;">Department:</span>
+    <% Object.entries(wingLabels).forEach(([wKey, wLabel]) => { %>
+      <a href="<%= buildFacilityFilterUrl(activeCategory, wKey) %>" class="btn btn-sm <%= _activeWing === wKey ? 'btn-gold' : 'btn-outline' %>">
+        <%= wLabel %>
+      </a>
+    <% }) %>
+  </div>
+
   <div class="btn-group mb-3">
     <% Object.entries(labels).forEach(([key, label]) => { %>
-      <a href="/facilities<%= key === 'all' ? '' : '?category=' + key %>" class="btn btn-sm <%= activeCategory === key ? 'btn-primary' : 'btn-outline' %>">
-        <%= label %><%= key === 'all' ? ` (${totalCount})` : '' %>
+      <a href="<%= buildFacilityFilterUrl(key, _activeWing) %>" class="btn btn-sm <%= activeCategory === key ? 'btn-primary' : 'btn-outline' %>">
+        <%= label %><%= key === 'all' && _activeWing === 'all' ? ` (${totalCount})` : '' %>
       </a>
     <% }) %>
   </div>
@@ -29,10 +51,18 @@
   <% if (facilities && facilities.length > 0) { %>
     <div class="grid grid-3">
       <% facilities.forEach((item) => { %>
+        <%
+          const itemWing = item.wing || 'ALL';
+          const imgCount = [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])].filter(Boolean))].length;
+        %>
         <a href="/facilities/<%= item._id %>" class="card event-card" style="color:inherit;">
           <img src="<%= item.image %>" alt="<%= item.title %>" class="event-card-img facility-img">
           <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
-            <span class="badge badge-info" style="margin-bottom:0.45rem; align-self:flex-start;"><%= labels[item.category] || 'Facility' %></span>
+            <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
+              <span class="badge badge-info"><%= labels[item.category] || 'Facility' %></span>
+              <% if (itemWing !== 'ALL') { %><span class="badge badge-warning"><%= itemWing %></span><% } %>
+              <% if (imgCount > 1) { %><span class="badge badge-neutral"><%= imgCount %> Photos</span><% } %>
+            </div>
             <h3 class="mb-1"><%= item.title %></h3>
             <% if (item.description) { %>
               <p class="text-sm text-muted mb-2"><%= item.description %></p>
@@ -45,8 +75,8 @@
   <% } else { %>
     <div class="card">
       <div class="empty-state">
-        <h3>No photos in this category yet</h3>
-        <p class="mb-0">Admins can upload lab, library, classroom, stage, and campus photos under Admin → Site Settings → Facilities.</p>
+        <h3>No photos matching this filter yet</h3>
+        <p class="mb-0">Admins can upload lab, library, classroom, stage, and wing-matched photos under Admin → Site Settings → Facilities.</p>
       </div>
     </div>
   <% } %>

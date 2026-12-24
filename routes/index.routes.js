@@ -193,6 +193,11 @@ router.get('/developers', async (req, res, next) => {
   }
 });
 
+function normalizeWingCode(code) {
+  const up = String(code || '').trim().toUpperCase();
+  return up === 'HSS' ? 'HSE' : up;
+}
+
 router.get('/facilities', async (req, res, next) => {
   try {
     const siteSettings = await getSiteSettings();
@@ -200,19 +205,27 @@ router.get('/facilities', async (req, res, next) => {
     const validCategories = ['labs', 'library', 'classrooms', 'stage', 'sports', 'campus', 'other'];
     const activeCategory = validCategories.includes(category) ? category : 'all';
 
+    const rawWing = String(req.query.wing || 'all').toUpperCase();
+    const normalizedWing = rawWing === 'HSS' ? 'HSE' : rawWing;
+    const validWings = ['HS', 'HSE', 'VHSE'];
+    const activeWing = validWings.includes(normalizedWing) ? normalizedWing : 'all';
+
     const allFacilities = Array.isArray(siteSettings.facilities)
       ? [...siteSettings.facilities].sort((a, b) => (a.order || 0) - (b.order || 0))
       : [];
-    const facilities =
-      activeCategory === 'all'
-        ? allFacilities
-        : allFacilities.filter((f) => f.category === activeCategory);
+    const facilities = allFacilities.filter((f) => {
+      const catOk = activeCategory === 'all' || f.category === activeCategory;
+      const fWing = normalizeWingCode(f.wing || 'ALL');
+      const wingOk = activeWing === 'all' || fWing === activeWing;
+      return catOk && wingOk;
+    });
 
     res.render('public/facilities', {
       title: 'Campus Facilities & Gallery',
       siteSettings,
       facilities,
       activeCategory,
+      activeWing,
       totalCount: allFacilities.length,
     });
   } catch (err) {
@@ -235,6 +248,11 @@ router.get('/facilities/:id', async (req, res, next) => {
       });
     }
 
+    const galleryImages = [...new Set([
+      facility.image,
+      ...(Array.isArray(facility.images) ? facility.images : []),
+    ].filter(Boolean))];
+
     const otherFacilities = allFacilities
       .filter((f) => String(f._id) !== String(facility._id))
       .slice(0, 3);
@@ -244,6 +262,7 @@ router.get('/facilities/:id', async (req, res, next) => {
       metaDescription: facility.description || `${facility.title} at GVHSS Koyilandy.`,
       siteSettings,
       facility,
+      galleryImages,
       otherFacilities,
     });
   } catch (err) {
@@ -255,6 +274,7 @@ router.get('/courses/:code', async (req, res, next) => {
   try {
     const siteSettings = await getSiteSettings();
     const requestedCode = String(req.params.code || '').trim().toUpperCase();
+    const requestedWing = normalizeWingCode(requestedCode);
     const courses = Array.isArray(siteSettings.courses)
       ? [...siteSettings.courses].sort((a, b) => (a.order || 0) - (b.order || 0))
       : [];
@@ -269,7 +289,29 @@ router.get('/courses/:code', async (req, res, next) => {
 
     const principals = Array.isArray(siteSettings.principals) ? siteSettings.principals : [];
     const wingPrincipal =
-      principals.find((p) => String(p.wing || '').toUpperCase() === requestedCode) || null;
+      principals.find((p) => normalizeWingCode(p.wing) === requestedWing) || null;
+
+    // Strictly match ONLY images belonging to this specific wing (HS -> HS only, HSE -> HSE only, VHSE -> VHSE only)
+    const allFacilities = Array.isArray(siteSettings.facilities)
+      ? [...siteSettings.facilities].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+    const wingFacilities = allFacilities.filter((f) => normalizeWingCode(f.wing) === requestedWing);
+
+    const wingImageSet = new Set();
+    const wingGallery = [];
+    const addGalleryItem = (url, caption, facilityId) => {
+      if (!url || wingImageSet.has(url)) return;
+      wingImageSet.add(url);
+      wingGallery.push({ url, caption: caption || course.title, facilityId: facilityId || null });
+    };
+
+    (Array.isArray(course.images) ? course.images : []).forEach((url) => {
+      addGalleryItem(url, `${course.title} (${course.code})`, null);
+    });
+    wingFacilities.forEach((fac) => {
+      const imgs = [fac.image, ...(Array.isArray(fac.images) ? fac.images : [])].filter(Boolean);
+      imgs.forEach((url) => addGalleryItem(url, fac.title, fac._id));
+    });
 
     return res.render('public/course-detail', {
       title: `${course.title} (${course.code})`,
@@ -277,6 +319,8 @@ router.get('/courses/:code', async (req, res, next) => {
       course,
       allCourses: courses,
       wingPrincipal,
+      wingFacilities,
+      wingGallery,
     });
   } catch (err) {
     return next(err);

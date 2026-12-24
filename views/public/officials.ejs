@@ -33,8 +33,8 @@
           <% featured.forEach((m) => { %>
             <article class="leadership-card">
               <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.name %>" class="leadership-img">
-              <div class="leadership-name"><%= m.name %></div>
-              <div class="leadership-role"><%= m.designation %></div>
+              <div class="leadership-name"><%= m.name || 'Member' %></div>
+              <div class="person-role-pill"><%= m.designation || 'Official' %></div>
               <% if (m.organization) { %>
                 <div class="leadership-dept"><%= m.organization %></div>
               <% } %>
@@ -56,8 +56,8 @@
         <div class="compact-members-grid">
           <% compact.forEach((m) => { %>
             <article class="compact-member-card">
-              <div class="leadership-name" style="font-size:0.98rem; margin:0;"><%= m.name %></div>
-              <div class="leadership-role" style="margin:0.15rem 0 0.2rem; font-size:0.84rem;"><%= m.designation %></div>
+              <div class="leadership-name" style="font-size:0.98rem; margin:0;"><%= m.name || 'Member' %></div>
+              <div class="person-role-pill" style="margin:0.25rem 0 0.25rem; font-size:0.78rem;"><%= m.designation || 'Member' %></div>
               <% if (m.organization) { %>
                 <div class="leadership-dept"><%= m.organization %></div>
               <% } %>

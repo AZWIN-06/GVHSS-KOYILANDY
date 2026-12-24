@@ -105,10 +105,10 @@
               <span class="principal-wing-badge"><%= p.wing %></span>
             </div>
             <div class="card-body">
-              <h3 class="mb-0"><%= p.name %></h3>
-              <p class="principal-role"><%= p.designation %></p>
+              <h3 class="mb-0"><%= p.name || 'Principal' %></h3>
+              <p class="person-role-pill"><%= p.designation || 'Principal' %></p>
               <% if (p.qualification) { %>
-                <p class="text-sm text-muted mb-1"><strong>Qualification:</strong> <%= p.qualification %></p>
+                <p class="text-sm text-muted mb-1 mt-1"><strong>Qualification:</strong> <%= p.qualification %></p>
               <% } %>
               <% if (p.message) { %>
                 <p class="text-sm text-muted mb-2"><%= p.message %></p>

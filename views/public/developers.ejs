@@ -37,10 +37,10 @@
               <span class="principal-wing-badge">UNIT 713</span>
             </div>
             <div class="card-body">
-              <h3 class="mb-0"><%= dev.name %></h3>
-              <p class="principal-role"><%= dev.role %></p>
+              <h3 class="mb-0"><%= dev.name || 'Developer' %></h3>
+              <p class="person-role-pill"><%= dev.role || 'Developer' %></p>
               <% if (dev.department) { %>
-                <p class="text-sm text-muted mb-2"><%= dev.department %></p>
+                <p class="text-sm text-muted mb-2 mt-1"><%= dev.department %></p>
               <% } %>
               <% if (dev.link && /^https?:\/\//i.test(dev.link)) { %>
                 <a href="<%= dev.link %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Profile &nearr;</a>

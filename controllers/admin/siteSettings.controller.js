@@ -5,6 +5,27 @@ const {
 const { parseCommaList, safeUnlinkPublicFile } = require('../../utils/helpers');
 
 const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'clubs', 'officials', 'facilities', 'developers', 'contact']);
+const FACILITY_WINGS = ['ALL', 'HS', 'HSE', 'VHSE'];
+
+function normalizeWing(raw) {
+  const val = String(raw || 'ALL').trim().toUpperCase();
+  if (val === 'HSS') return 'HSE';
+  return FACILITY_WINGS.includes(val) ? val : 'ALL';
+}
+
+function getUploadedUrls(req) {
+  const urls = [];
+  if (Array.isArray(req.files)) {
+    for (const f of req.files) {
+      const u = f.publicUrl || (f.filename ? `/uploads/site/${f.filename}` : '');
+      if (u) urls.push(u);
+    }
+  } else if (req.file) {
+    const u = req.file.publicUrl || (req.file.filename ? `/uploads/site/${req.file.filename}` : '');
+    if (u) urls.push(u);
+  }
+  return urls;
+}
 
 function getTab(req) {
   const t = String(req.query.tab || req.body.tab || 'hero').toLowerCase();
@@ -116,12 +137,14 @@ async function updateContactAndFooter(req, res, next) {
 
 // ===== Courses CRUD =====
 async function createCourse(req, res, next) {
+  const uploadedUrls = getUploadedUrls(req);
   try {
     const doc = await getOrCreateSiteSettingsDoc();
     const code = String(req.body.code || '').trim().toUpperCase();
     const title = String(req.body.title || '').trim();
 
     if (!code || !title) {
+      uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
       req.flash('error', 'Course code and title are required.');
       return res.redirect('/admin/site-settings?tab=courses');
     }
@@ -136,6 +159,7 @@ async function createCourse(req, res, next) {
       mission: String(req.body.mission || '').trim(),
       highlights: parseCommaList(req.body.highlights),
       branches: parseCommaList(req.body.branches),
+      images: uploadedUrls,
       order: Number(req.body.order) || doc.courses.length,
     });
 
@@ -144,15 +168,18 @@ async function createCourse(req, res, next) {
     req.flash('success', `Course "${title}" added.`);
     return res.redirect('/admin/site-settings?tab=courses');
   } catch (err) {
+    uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
     return next(err);
   }
 }
 
 async function updateCourse(req, res, next) {
+  const uploadedUrls = getUploadedUrls(req);
   try {
     const doc = await getOrCreateSiteSettingsDoc();
     const item = doc.courses.id(req.params.courseId);
     if (!item) {
+      uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
       req.flash('error', 'Course not found.');
       return res.redirect('/admin/site-settings?tab=courses');
     }
@@ -167,10 +194,40 @@ async function updateCourse(req, res, next) {
     item.highlights = parseCommaList(req.body.highlights);
     item.branches = parseCommaList(req.body.branches);
     item.order = Number(req.body.order) || 0;
+    if (uploadedUrls.length > 0) {
+      item.images = [...(Array.isArray(item.images) ? item.images : []), ...uploadedUrls];
+    }
 
     await doc.save();
     invalidateSiteSettingsCache();
     req.flash('success', `Course "${item.title}" updated.`);
+    return res.redirect('/admin/site-settings?tab=courses');
+  } catch (err) {
+    uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
+    return next(err);
+  }
+}
+
+async function deleteCourseImage(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.courses.id(req.params.courseId);
+    if (!item) {
+      req.flash('error', 'Course not found.');
+      return res.redirect('/admin/site-settings?tab=courses');
+    }
+    const targetUrl = String(req.body.imageUrl || '').trim();
+    const current = Array.isArray(item.images) ? item.images : [];
+    const nextImages = current.filter((u) => u !== targetUrl);
+    if (nextImages.length === current.length) {
+      req.flash('error', 'Image not found in this course gallery.');
+      return res.redirect('/admin/site-settings?tab=courses');
+    }
+    item.images = nextImages;
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (targetUrl.startsWith('/uploads/')) safeUnlinkPublicFile(targetUrl);
+    req.flash('success', `Removed image from "${item.title}".`);
     return res.redirect('/admin/site-settings?tab=courses');
   } catch (err) {
     return next(err);
@@ -186,9 +243,11 @@ async function deleteCourse(req, res, next) {
       return res.redirect('/admin/site-settings?tab=courses');
     }
     const title = item.title;
+    const oldImages = Array.isArray(item.images) ? [...item.images] : [];
     item.deleteOne();
     await doc.save();
     invalidateSiteSettingsCache();
+    oldImages.forEach((u) => { if (u && u.startsWith('/uploads/')) safeUnlinkPublicFile(u); });
     req.flash('success', `Course "${title}" deleted.`);
     return res.redirect('/admin/site-settings?tab=courses');
   } catch (err) {
@@ -675,72 +734,109 @@ async function deleteDeveloper(req, res, next) {
 const FACILITY_CATEGORIES = ['labs', 'library', 'classrooms', 'stage', 'sports', 'campus', 'other'];
 
 async function createFacility(req, res, next) {
-  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  const uploadedUrls = getUploadedUrls(req);
   try {
     const doc = await getOrCreateSiteSettingsDoc();
     const title = String(req.body.title || '').trim();
     const category = FACILITY_CATEGORIES.includes(req.body.category) ? req.body.category : 'campus';
+    const wing = normalizeWing(req.body.wing);
 
     if (!title) {
-      if (uploaded) safeUnlinkPublicFile(uploaded);
+      uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
       req.flash('error', 'Facility title is required.');
       return res.redirect('/admin/site-settings?tab=facilities');
     }
-    if (!uploaded) {
-      req.flash('error', 'Please upload a photo of the facility.');
+    if (uploadedUrls.length === 0) {
+      req.flash('error', 'Please upload at least one photo of the facility.');
       return res.redirect('/admin/site-settings?tab=facilities');
     }
 
     doc.facilities.push({
       category,
+      wing,
       title,
       description: String(req.body.description || '').trim(),
       details: String(req.body.details || '').trim(),
-      image: uploaded,
+      image: uploadedUrls[0],
+      images: uploadedUrls,
       order: Number(req.body.order) || doc.facilities.length + 1,
     });
 
     await doc.save();
     invalidateSiteSettingsCache();
-    req.flash('success', `Facility "${title}" added.`);
+    req.flash('success', `Facility "${title}" added with ${uploadedUrls.length} photo(s).`);
     return res.redirect('/admin/site-settings?tab=facilities');
   } catch (err) {
-    if (uploaded) safeUnlinkPublicFile(uploaded);
+    uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
     return next(err);
   }
 }
 
 async function updateFacility(req, res, next) {
-  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  const uploadedUrls = getUploadedUrls(req);
   try {
     const doc = await getOrCreateSiteSettingsDoc();
     const item = doc.facilities.id(req.params.facilityId);
     if (!item) {
-      if (uploaded) safeUnlinkPublicFile(uploaded);
+      uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
       req.flash('error', 'Facility not found.');
       return res.redirect('/admin/site-settings?tab=facilities');
     }
 
-    const oldImage = item.image;
     item.category = FACILITY_CATEGORIES.includes(req.body.category) ? req.body.category : item.category;
+    item.wing = normalizeWing(req.body.wing || item.wing);
     item.title = String(req.body.title || item.title).trim();
     item.description = String(req.body.description || '').trim();
     item.details = String(req.body.details || '').trim();
     item.order = Number(req.body.order) || 0;
-    if (uploaded) {
-      item.image = uploaded;
+    if (uploadedUrls.length > 0) {
+      const existing = Array.isArray(item.images) && item.images.length > 0
+        ? item.images
+        : (item.image ? [item.image] : []);
+      item.images = [...new Set([...existing, ...uploadedUrls])];
+      item.image = item.images[0] || uploadedUrls[0];
     }
 
     await doc.save();
     invalidateSiteSettingsCache();
-    if (uploaded && oldImage && oldImage.startsWith('/uploads/')) {
-      safeUnlinkPublicFile(oldImage);
-    }
 
     req.flash('success', `Facility "${item.title}" updated.`);
     return res.redirect('/admin/site-settings?tab=facilities');
   } catch (err) {
-    if (uploaded) safeUnlinkPublicFile(uploaded);
+    uploadedUrls.forEach((u) => safeUnlinkPublicFile(u));
+    return next(err);
+  }
+}
+
+async function deleteFacilityImage(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.facilities.id(req.params.facilityId);
+    if (!item) {
+      req.flash('error', 'Facility not found.');
+      return res.redirect('/admin/site-settings?tab=facilities');
+    }
+    const targetUrl = String(req.body.imageUrl || '').trim();
+    const existing = Array.isArray(item.images) && item.images.length > 0
+      ? [...item.images]
+      : (item.image ? [item.image] : []);
+    if (existing.length <= 1) {
+      req.flash('error', 'A facility must keep at least one photo. Upload another photo first or delete the facility.');
+      return res.redirect('/admin/site-settings?tab=facilities');
+    }
+    const nextImages = existing.filter((u) => u !== targetUrl);
+    if (nextImages.length === existing.length) {
+      req.flash('error', 'Photo not found in this facility.');
+      return res.redirect('/admin/site-settings?tab=facilities');
+    }
+    item.images = nextImages;
+    item.image = nextImages[0];
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (targetUrl.startsWith('/uploads/')) safeUnlinkPublicFile(targetUrl);
+    req.flash('success', `Removed photo from "${item.title}".`);
+    return res.redirect('/admin/site-settings?tab=facilities');
+  } catch (err) {
     return next(err);
   }
 }
@@ -753,14 +849,14 @@ async function deleteFacility(req, res, next) {
       req.flash('error', 'Facility not found.');
       return res.redirect('/admin/site-settings?tab=facilities');
     }
-    const oldImage = item.image;
+    const oldImages = new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])]);
     const title = item.title;
     item.deleteOne();
     await doc.save();
     invalidateSiteSettingsCache();
-    if (oldImage && oldImage.startsWith('/uploads/')) {
-      safeUnlinkPublicFile(oldImage);
-    }
+    oldImages.forEach((u) => {
+      if (u && u.startsWith('/uploads/')) safeUnlinkPublicFile(u);
+    });
     req.flash('success', `Facility "${title}" deleted.`);
     return res.redirect('/admin/site-settings?tab=facilities');
   } catch (err) {
@@ -775,6 +871,7 @@ module.exports = {
   updateContactAndFooter,
   createCourse,
   updateCourse,
+  deleteCourseImage,
   deleteCourse,
   createPillar,
   updatePillar,
@@ -793,5 +890,6 @@ module.exports = {
   deleteDeveloper,
   createFacility,
   updateFacility,
+  deleteFacilityImage,
   deleteFacility,
 };
