@@ -334,6 +334,12 @@ const HS_IMAGES = [
   '/images/hs-3.jpg',
 ];
 
+const HSE_IMAGES = [
+  '/images/hse-1.jpg',
+  '/images/hse-2.jpg',
+  '/images/hse-3.jpg',
+];
+
 const DEFAULT_COURSE_EXTRAS = {
   HS: {
     details:
@@ -353,6 +359,7 @@ const DEFAULT_COURSE_EXTRAS = {
     mission:
       'To provide rigorous Higher Secondary instruction, hands-on laboratory learning, career guidance, and holistic development through NSS, NCC, and student clubs.',
     highlights: ['Biology & Computer Science', 'Commerce & Humanities Streams', 'Well-Equipped Science Labs', 'NSS, NCC & Career Guidance'],
+    images: HSE_IMAGES,
   },
   VHSE: {
     details:
@@ -522,6 +529,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV9: true,
     defaultsSeededV10: true,
     defaultsSeededV11: true,
+    defaultsSeededV12: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -679,6 +687,20 @@ async function getOrCreateSiteSettingsDoc() {
         }
       }
       doc.defaultsSeededV11 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV12) {
+      if (Array.isArray(doc.courses)) {
+        const hse = doc.courses.find((c) => {
+          const code = String(c.code || '').toUpperCase();
+          return code === 'HSE' || code === 'HSS';
+        });
+        if (hse) {
+          const existing = Array.isArray(hse.images) ? hse.images : [];
+          hse.images = [...new Set([...existing, ...HSE_IMAGES])];
+        }
+      }
+      doc.defaultsSeededV12 = true;
       changed = true;
     }
     if (changed) {
