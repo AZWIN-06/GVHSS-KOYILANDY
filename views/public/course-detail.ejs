@@ -1,7 +1,28 @@
+<%
+  const _codes = (siteSettings && siteSettings.codes) || {
+    establishedYear: '1924',
+    schoolCode: '16046',
+    hssCode: '10093',
+    vhseCode: '911012',
+  };
+  const _wingCodeMap = {
+    HS: { label: 'School Code', value: _codes.schoolCode || '16046' },
+    HSE: { label: 'HSS Code', value: _codes.hssCode || '10093' },
+    HSS: { label: 'HSS Code', value: _codes.hssCode || '10093' },
+    VHSE: { label: 'VHSE Code', value: _codes.vhseCode || '911012' },
+  };
+  const _wingCode = _wingCodeMap[String(course.code || '').toUpperCase()] || null;
+%>
 <div class="page-header">
   <div class="container page-header-inner">
     <div>
-      <span class="course-code"><%= course.code %></span>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+        <span class="course-code" style="margin:0;"><%= course.code %></span>
+        <% if (_wingCode) { %>
+          <span class="badge badge-info"><%= _wingCode.label %>: <%= _wingCode.value %></span>
+        <% } %>
+        <span class="badge badge-neutral">Est. <%= _codes.establishedYear || '1924' %></span>
+      </div>
       <h1 class="font-serif mt-1"><%= course.title %></h1>
       <% if (course.classes) { %><p><%= course.classes %></p><% } %>
     </div>

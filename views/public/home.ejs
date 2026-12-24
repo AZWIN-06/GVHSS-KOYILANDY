@@ -11,6 +11,12 @@
   const _courses = Array.isArray(_site.courses)
     ? [..._site.courses].sort((a, b) => (a.order || 0) - (b.order || 0))
     : [];
+  const _codes = _site.codes || {
+    establishedYear: '1924',
+    schoolCode: '16046',
+    hssCode: '10093',
+    vhseCode: '911012',
+  };
 %>
 <section class="hero-campus" style="background-image: url('<%= _hero.image || '/images/school-campus.jpg' %>');">
   <div class="hero-campus-overlay">
@@ -27,6 +33,27 @@
           <a href="<%= _hero.buttonUrl || '/about' %>" class="btn btn-gold btn-lg"><%= _hero.buttonLabel %></a>
         </div>
       <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="codes-bar">
+  <div class="container codes-bar-inner">
+    <div class="code-item">
+      <span class="code-label">Established</span>
+      <span class="code-value"><%= _codes.establishedYear || '1924' %></span>
+    </div>
+    <div class="code-item">
+      <span class="code-label">School Code</span>
+      <span class="code-value"><%= _codes.schoolCode || '16046' %></span>
+    </div>
+    <div class="code-item">
+      <span class="code-label">HSS Code</span>
+      <span class="code-value"><%= _codes.hssCode || '10093' %></span>
+    </div>
+    <div class="code-item">
+      <span class="code-label">VHSE Code</span>
+      <span class="code-value"><%= _codes.vhseCode || '911012' %></span>
     </div>
   </div>
 </section>
@@ -193,13 +220,14 @@
 
       <div class="grid grid-3">
         <% _facilities.forEach((fac) => { %>
-          <a href="/facilities?category=<%= fac.category %>" class="card event-card" style="color:inherit;">
-            <img src="<%= fac.image %>" alt="<%= fac.title %>" class="event-card-img facility-img">
-            <div class="card-body">
+          <a href="/facilities/<%= fac._id %>" class="card event-card" style="color:inherit;">
+            <img src="<%= fac.image %>" alt="<%= fac.title %>" class="event-card-img facility-img" style="height:165px;">
+            <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
               <h3 class="mb-0" style="font-size:1.02rem;"><%= fac.title %></h3>
               <% if (fac.description) { %>
-                <p class="text-sm text-muted mb-0" style="margin-top:0.3rem;"><%= fac.description %></p>
+                <p class="text-sm text-muted mb-2" style="margin-top:0.35rem;"><%= fac.description %></p>
               <% } %>
+              <span class="course-more-link" style="padding-top:0.25rem;">View Details &rarr;</span>
             </div>
           </a>
         <% }) %>

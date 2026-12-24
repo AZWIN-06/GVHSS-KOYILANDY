@@ -65,6 +65,18 @@ router.get('/sitemap.xml', async (req, res, next) => {
       }
     }
 
+    const allFacilities = Array.isArray(siteSettings.facilities) ? siteSettings.facilities : [];
+    for (const fac of allFacilities) {
+      if (fac && fac._id) {
+        urls.push({
+          loc: `${baseUrl}/facilities/${fac._id}`,
+          changefreq: 'monthly',
+          priority: '0.6',
+          lastmod: today,
+        });
+      }
+    }
+
     for (const ev of events) {
       const mod = ev.updatedAt || ev.dateTime;
       urls.push({
@@ -203,6 +215,37 @@ router.get('/facilities', async (req, res, next) => {
     });
   } catch (err) {
     next(err);
+  }
+});
+
+router.get('/facilities/:id', async (req, res, next) => {
+  try {
+    const siteSettings = await getSiteSettings();
+    const allFacilities = Array.isArray(siteSettings.facilities)
+      ? [...siteSettings.facilities].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+
+    const facility = allFacilities.find((f) => String(f._id) === String(req.params.id));
+    if (!facility) {
+      return res.status(404).render('errors/404', {
+        title: 'Facility Not Found',
+        message: 'The requested campus facility could not be found.',
+      });
+    }
+
+    const otherFacilities = allFacilities
+      .filter((f) => String(f._id) !== String(facility._id))
+      .slice(0, 3);
+
+    return res.render('public/facility-detail', {
+      title: facility.title,
+      metaDescription: facility.description || `${facility.title} at GVHSS Koyilandy.`,
+      siteSettings,
+      facility,
+      otherFacilities,
+    });
+  } catch (err) {
+    return next(err);
   }
 });
 

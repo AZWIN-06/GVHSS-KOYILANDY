@@ -20,7 +20,8 @@ const facilityItemSchema = new mongoose.Schema({
     default: 'campus',
   },
   title: { type: String, required: true, trim: true, maxlength: 140 },
-  description: { type: String, trim: true, default: '', maxlength: 500 },
+  description: { type: String, trim: true, default: '', maxlength: 300 },
+  details: { type: String, trim: true, default: '', maxlength: 3000 },
   image: { type: String, required: true },
   order: { type: Number, default: 0 },
 });
@@ -153,6 +154,16 @@ const siteSettingsSchema = new mongoose.Schema(
     defaultsSeededV4: {
       type: Boolean,
       default: false,
+    },
+    defaultsSeededV5: {
+      type: Boolean,
+      default: false,
+    },
+    codes: {
+      establishedYear: { type: String, default: '1924', trim: true },
+      schoolCode: { type: String, default: '16046', trim: true },
+      hssCode: { type: String, default: '10093', trim: true },
+      vhseCode: { type: String, default: '911012', trim: true },
     },
     office: {
       name: { type: String, default: 'GVHSS Koyilandy School Office' },

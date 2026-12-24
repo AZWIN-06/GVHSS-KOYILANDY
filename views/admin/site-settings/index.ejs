@@ -718,8 +718,12 @@
               <input type="file" name="image" accept="image/*" required>
             </div>
             <div class="form-group full">
-              <label>Short Description</label>
-              <textarea name="description" style="min-height:70px;" placeholder="Briefly describe this facility"></textarea>
+              <label>Short Sentence (shown on Home &amp; Gallery card)</label>
+              <input type="text" name="description" maxlength="300" placeholder="One short sentence describing this facility">
+            </div>
+            <div class="form-group full">
+              <label>Detailed Description (shown when clicked)</label>
+              <textarea name="details" style="min-height:110px;" placeholder="Full details about equipment, capacity, timings, student usage, etc."></textarea>
             </div>
           </div>
           <div class="mt-2">
@@ -769,12 +773,17 @@
                   <input type="file" name="image" accept="image/*">
                 </div>
                 <div class="form-group full">
-                  <label>Short Description</label>
-                  <textarea name="description" style="min-height:70px;"><%= fac.description %></textarea>
+                  <label>Short Sentence (shown on Home &amp; Gallery card)</label>
+                  <input type="text" name="description" maxlength="300" value="<%= fac.description %>">
+                </div>
+                <div class="form-group full">
+                  <label>Detailed Description (shown when clicked)</label>
+                  <textarea name="details" style="min-height:110px;"><%= fac.details || '' %></textarea>
                 </div>
               </div>
-              <div class="mt-2">
+              <div class="btn-group mt-2">
                 <button type="submit" class="btn btn-sm btn-primary">Save Facility</button>
+                <a href="/facilities/<%= fac._id %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Preview Page &nearr;</a>
               </div>
             </form>
           </div>
@@ -908,6 +917,26 @@
             <div class="form-group full">
               <label for="officeAddress">Full Address</label>
               <textarea id="officeAddress" name="officeAddress" style="min-height:70px;"><%= settings.office.address %></textarea>
+            </div>
+
+            <div class="form-group full" style="border-top:1px solid var(--border); padding-top:1rem; margin-top:0.5rem;">
+              <h4 class="mb-1">School Codes &amp; Established Year</h4>
+            </div>
+            <div class="form-group">
+              <label for="establishedYear">Established Year</label>
+              <input type="text" id="establishedYear" name="establishedYear" value="<%= (settings.codes && settings.codes.establishedYear) || '1924' %>">
+            </div>
+            <div class="form-group">
+              <label for="schoolCode">School Code (HS)</label>
+              <input type="text" id="schoolCode" name="schoolCode" value="<%= (settings.codes && settings.codes.schoolCode) || '16046' %>">
+            </div>
+            <div class="form-group">
+              <label for="hssCode">HSS Code</label>
+              <input type="text" id="hssCode" name="hssCode" value="<%= (settings.codes && settings.codes.hssCode) || '10093' %>">
+            </div>
+            <div class="form-group">
+              <label for="vhseCode">VHSE Code</label>
+              <input type="text" id="vhseCode" name="vhseCode" value="<%= (settings.codes && settings.codes.vhseCode) || '911012' %>">
             </div>
 
             <div class="form-group full" style="border-top:1px solid var(--border); padding-top:1rem; margin-top:0.5rem;">

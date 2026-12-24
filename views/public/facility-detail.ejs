@@ -1,0 +1,63 @@
+<%
+  const labels = {
+    labs: 'Labs',
+    library: 'Library',
+    classrooms: 'Classrooms',
+    stage: 'Stage & Auditorium',
+    sports: 'Sports & Ground',
+    campus: 'Campus',
+    other: 'Other',
+  };
+%>
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <span class="badge badge-info"><%= labels[facility.category] || 'Facility' %></span>
+      <h1 class="font-serif mt-1"><%= facility.title %></h1>
+      <% if (facility.description) { %>
+        <p><%= facility.description %></p>
+      <% } %>
+    </div>
+    <a href="/facilities" class="btn btn-outline btn-sm">&larr; All Facilities</a>
+  </div>
+</div>
+
+<div class="container container-narrow">
+  <article class="card mb-3">
+    <a href="<%= facility.image %>" target="_blank" rel="noopener" title="Open full-size image">
+      <img src="<%= facility.image %>" alt="<%= facility.title %>" class="facility-detail-img">
+    </a>
+    <div class="card-body">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <span class="course-code" style="margin:0;"><%= labels[facility.category] || 'Campus Facility' %></span>
+        <a href="<%= facility.image %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Full Image &nearr;</a>
+      </div>
+
+      <h2 class="font-serif" style="font-size:1.35rem;">About this Facility</h2>
+      <p style="white-space: pre-line; font-size:1rem; line-height:1.7; color:var(--text);">
+        <%= facility.details || facility.description || 'Detailed information about this facility can be added under Admin → Site Settings → Facilities.' %>
+      </p>
+    </div>
+  </article>
+
+  <% if (otherFacilities && otherFacilities.length > 0) { %>
+    <section>
+      <div class="section-header">
+        <div>
+          <h2 class="font-serif" style="font-size:1.3rem;">More Campus Facilities</h2>
+        </div>
+        <a href="/facilities" class="btn btn-outline btn-sm">View All &rarr;</a>
+      </div>
+      <div class="grid grid-3">
+        <% otherFacilities.forEach((other) => { %>
+          <a href="/facilities/<%= other._id %>" class="card event-card" style="color:inherit;">
+            <img src="<%= other.image %>" alt="<%= other.title %>" class="event-card-img" style="height:145px;">
+            <div class="card-body" style="padding:0.9rem 1rem;">
+              <h3 class="mb-0" style="font-size:0.96rem;"><%= other.title %></h3>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+</div>

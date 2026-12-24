@@ -370,9 +370,16 @@ function buildDefaultSettingsData() {
     officials: buildDefaultOfficials(),
     developers: buildDefaultDevelopers(),
     facilities: buildDefaultFacilities(),
+    codes: {
+      establishedYear: '1924',
+      schoolCode: '16046',
+      hssCode: '10093',
+      vhseCode: '911012',
+    },
     defaultsSeededV2: true,
     defaultsSeededV3: true,
     defaultsSeededV4: true,
+    defaultsSeededV5: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -433,6 +440,16 @@ async function getOrCreateSiteSettingsDoc() {
         }
       }
       doc.defaultsSeededV4 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV5) {
+      doc.codes = {
+        establishedYear: (doc.codes && doc.codes.establishedYear) || '1924',
+        schoolCode: (doc.codes && doc.codes.schoolCode) || '16046',
+        hssCode: (doc.codes && doc.codes.hssCode) || '10093',
+        vhseCode: (doc.codes && doc.codes.vhseCode) || '911012',
+      };
+      doc.defaultsSeededV5 = true;
       changed = true;
     }
     if (changed) {

@@ -29,18 +29,17 @@
   <% if (facilities && facilities.length > 0) { %>
     <div class="grid grid-3">
       <% facilities.forEach((item) => { %>
-        <article class="card event-card">
-          <a href="<%= item.image %>" target="_blank" rel="noopener" title="View full image">
-            <img src="<%= item.image %>" alt="<%= item.title %>" class="event-card-img facility-img">
-          </a>
-          <div class="card-body">
-            <span class="badge badge-info" style="margin-bottom:0.45rem;"><%= labels[item.category] || 'Facility' %></span>
+        <a href="/facilities/<%= item._id %>" class="card event-card" style="color:inherit;">
+          <img src="<%= item.image %>" alt="<%= item.title %>" class="event-card-img facility-img">
+          <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+            <span class="badge badge-info" style="margin-bottom:0.45rem; align-self:flex-start;"><%= labels[item.category] || 'Facility' %></span>
             <h3 class="mb-1"><%= item.title %></h3>
             <% if (item.description) { %>
-              <p class="text-sm text-muted mb-0"><%= item.description %></p>
+              <p class="text-sm text-muted mb-2"><%= item.description %></p>
             <% } %>
+            <span class="course-more-link" style="padding-top:0.35rem;">View Details &rarr;</span>
           </div>
-        </article>
+        </a>
       <% }) %>
     </div>
   <% } else { %>

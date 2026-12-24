@@ -98,6 +98,12 @@ async function updateContactAndFooter(req, res, next) {
       req.body.developedBy || 'Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713)'
     ).trim();
 
+    if (!doc.codes) doc.codes = {};
+    doc.codes.establishedYear = String(req.body.establishedYear || '1924').trim();
+    doc.codes.schoolCode = String(req.body.schoolCode || '16046').trim();
+    doc.codes.hssCode = String(req.body.hssCode || '10093').trim();
+    doc.codes.vhseCode = String(req.body.vhseCode || '911012').trim();
+
     await doc.save();
     invalidateSiteSettingsCache();
 
@@ -685,6 +691,7 @@ async function createFacility(req, res, next) {
       category,
       title,
       description: String(req.body.description || '').trim(),
+      details: String(req.body.details || '').trim(),
       image: uploaded,
       order: Number(req.body.order) || doc.facilities.length + 1,
     });
@@ -714,6 +721,7 @@ async function updateFacility(req, res, next) {
     item.category = FACILITY_CATEGORIES.includes(req.body.category) ? req.body.category : item.category;
     item.title = String(req.body.title || item.title).trim();
     item.description = String(req.body.description || '').trim();
+    item.details = String(req.body.details || '').trim();
     item.order = Number(req.body.order) || 0;
     if (uploaded) {
       item.image = uploaded;

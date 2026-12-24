@@ -1,6 +1,12 @@
 <%
   const _site = (typeof siteSettings !== 'undefined' && siteSettings) ? siteSettings : {};
   const _footer = _site.footer || {};
+  const _codes = _site.codes || {
+    establishedYear: '1924',
+    schoolCode: '16046',
+    hssCode: '10093',
+    vhseCode: '911012',
+  };
   const _developedBy = _footer.developedBy || 'Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713)';
 %>
 <footer class="site-footer">
@@ -8,8 +14,11 @@
     <div class="footer-grid">
       <div>
         <h4><%= _site.schoolName || 'GVHSS Koyilandy' %></h4>
-        <p class="text-sm" style="margin: 0; max-width: 380px; color: #cbd5e1;">
+        <p class="text-sm" style="margin: 0 0 0.65rem; max-width: 380px; color: #cbd5e1;">
           <%= _footer.tagline || 'Government Vocational Higher Secondary School, Koyilandy — nurturing academic excellence, vocational readiness, and community values in Kozhikode, Kerala.' %>
+        </p>
+        <p class="text-sm" style="margin: 0; color: var(--gold-light); font-weight: 600;">
+          Est. <%= _codes.establishedYear || '1924' %> &bull; School: <%= _codes.schoolCode || '16046' %> &bull; HSS: <%= _codes.hssCode || '10093' %> &bull; VHSE: <%= _codes.vhseCode || '911012' %>
         </p>
       </div>
       <div>
