@@ -369,6 +369,12 @@ const CAMPUS_IMAGES = [
   '/images/campus-8.jpg',
 ];
 
+const STAGE_IMAGES = [
+  '/images/stage-1.jpg',
+  '/images/stage-2.jpg',
+  '/images/stage-3.jpg',
+];
+
 function buildDefaultFacilities() {
   return [
     {
@@ -405,7 +411,8 @@ function buildDefaultFacilities() {
       category: 'stage',
       title: 'School Stage & Auditorium',
       description: 'Venue for morning assemblies, arts festivals, science expos, and cultural celebrations.',
-      image: '/images/facility-placeholder.svg',
+      image: STAGE_IMAGES[0],
+      images: STAGE_IMAGES,
       order: 5,
     },
     {
@@ -505,6 +512,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV7: true,
     defaultsSeededV8: true,
     defaultsSeededV9: true,
+    defaultsSeededV10: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -638,6 +646,19 @@ async function getOrCreateSiteSettingsDoc() {
         }
       }
       doc.defaultsSeededV9 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV10) {
+      if (Array.isArray(doc.facilities)) {
+        const stage = doc.facilities.find(
+          (f) => f.category === 'stage' || /stage|auditorium/i.test(f.title || '')
+        );
+        if (stage && (!stage.image || stage.image === '/images/facility-placeholder.svg')) {
+          stage.image = STAGE_IMAGES[0];
+          stage.images = [...STAGE_IMAGES];
+        }
+      }
+      doc.defaultsSeededV10 = true;
       changed = true;
     }
     if (changed) {

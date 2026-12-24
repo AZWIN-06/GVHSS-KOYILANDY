@@ -183,6 +183,10 @@ const siteSettingsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    defaultsSeededV10: {
+      type: Boolean,
+      default: false,
+    },
     codes: {
       establishedYear: { type: String, default: '1924', trim: true },
       schoolCode: { type: String, default: '16046', trim: true },
