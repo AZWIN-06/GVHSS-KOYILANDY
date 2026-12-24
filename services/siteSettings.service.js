@@ -328,6 +328,12 @@ function buildDefaultDevelopers() {
   ];
 }
 
+const HS_IMAGES = [
+  '/images/hs-1.jpg',
+  '/images/hs-2.jpg',
+  '/images/hs-3.jpg',
+];
+
 const DEFAULT_COURSE_EXTRAS = {
   HS: {
     details:
@@ -337,6 +343,7 @@ const DEFAULT_COURSE_EXTRAS = {
     mission:
       'To deliver inclusive, activity-based High School education in a safe and welcoming environment that nurtures academic growth, creativity, and civic responsibility.',
     highlights: ['Malayalam & English Mediums', 'Dedicated SSLC Mentoring', 'Science & IT Labs', 'SPC, JRC & Scouts & Guides'],
+    images: HS_IMAGES,
   },
   HSE: {
     details:
@@ -450,6 +457,7 @@ function buildDefaultSettingsData() {
         mission: extra.mission || '',
         highlights: extra.highlights || [],
         branches: Array.isArray(c.branches) ? c.branches : [],
+        images: Array.isArray(extra.images) ? [...extra.images] : [],
         order: idx,
       };
     }),
@@ -513,6 +521,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV8: true,
     defaultsSeededV9: true,
     defaultsSeededV10: true,
+    defaultsSeededV11: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -659,6 +668,17 @@ async function getOrCreateSiteSettingsDoc() {
         }
       }
       doc.defaultsSeededV10 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV11) {
+      if (Array.isArray(doc.courses)) {
+        const hs = doc.courses.find((c) => String(c.code || '').toUpperCase() === 'HS');
+        if (hs) {
+          const existing = Array.isArray(hs.images) ? hs.images : [];
+          hs.images = [...new Set([...existing, ...HS_IMAGES])];
+        }
+      }
+      doc.defaultsSeededV11 = true;
       changed = true;
     }
     if (changed) {
