@@ -4,7 +4,7 @@ const {
 } = require('../../services/siteSettings.service');
 const { parseCommaList, safeUnlinkPublicFile } = require('../../utils/helpers');
 
-const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'clubs', 'officials', 'developers', 'contact']);
+const VALID_TABS = new Set(['hero', 'courses', 'about', 'principals', 'clubs', 'officials', 'facilities', 'developers', 'contact']);
 
 function getTab(req) {
   const t = String(req.query.tab || req.body.tab || 'hero').toLowerCase();
@@ -125,6 +125,10 @@ async function createCourse(req, res, next) {
       title,
       classes: String(req.body.classes || '').trim(),
       summary: String(req.body.summary || '').trim(),
+      details: String(req.body.details || '').trim(),
+      vision: String(req.body.vision || '').trim(),
+      mission: String(req.body.mission || '').trim(),
+      highlights: parseCommaList(req.body.highlights),
       branches: parseCommaList(req.body.branches),
       order: Number(req.body.order) || doc.courses.length,
     });
@@ -151,6 +155,10 @@ async function updateCourse(req, res, next) {
     item.title = String(req.body.title || item.title).trim();
     item.classes = String(req.body.classes || '').trim();
     item.summary = String(req.body.summary || '').trim();
+    item.details = String(req.body.details || '').trim();
+    item.vision = String(req.body.vision || '').trim();
+    item.mission = String(req.body.mission || '').trim();
+    item.highlights = parseCommaList(req.body.highlights);
     item.branches = parseCommaList(req.body.branches);
     item.order = Number(req.body.order) || 0;
 
@@ -255,6 +263,10 @@ async function createPrincipal(req, res, next) {
       req.flash('error', 'Wing, designation, and name are required for a principal.');
       return res.redirect('/admin/site-settings?tab=principals');
     }
+    if (!uploaded) {
+      req.flash('error', 'Please upload a portrait photo for the principal.');
+      return res.redirect('/admin/site-settings?tab=principals');
+    }
 
     doc.principals.push({
       wing,
@@ -264,7 +276,7 @@ async function createPrincipal(req, res, next) {
       phone: String(req.body.phone || '').trim(),
       email: String(req.body.email || '').trim(),
       message: String(req.body.message || '').trim(),
-      photo: uploaded || '/images/principal-hse.svg',
+      photo: uploaded,
       order: Number(req.body.order) || doc.principals.length,
     });
 
@@ -354,6 +366,10 @@ async function createClub(req, res, next) {
       req.flash('error', 'Code and name are required for a club or unit.');
       return res.redirect('/admin/site-settings?tab=clubs');
     }
+    if (!uploaded) {
+      req.flash('error', 'Please upload an image/logo for the club or unit.');
+      return res.redirect('/admin/site-settings?tab=clubs');
+    }
 
     doc.clubs.push({
       code,
@@ -362,7 +378,7 @@ async function createClub(req, res, next) {
       coordinator: String(req.body.coordinator || '').trim(),
       description: String(req.body.description || '').trim(),
       activities: parseCommaList(req.body.activities),
-      image: uploaded || '/images/club-placeholder.svg',
+      image: uploaded,
       order: Number(req.body.order) || doc.clubs.length,
     });
 
@@ -453,6 +469,10 @@ async function createOfficial(req, res, next) {
       req.flash('error', 'Designation and name are required.');
       return res.redirect('/admin/site-settings?tab=officials');
     }
+    if (!uploaded) {
+      req.flash('error', 'Please upload a portrait photo for this member.');
+      return res.redirect('/admin/site-settings?tab=officials');
+    }
 
     doc.officials.push({
       category,
@@ -462,7 +482,7 @@ async function createOfficial(req, res, next) {
       phone: String(req.body.phone || '').trim(),
       email: String(req.body.email || '').trim(),
       message: String(req.body.message || '').trim(),
-      photo: uploaded || '/images/official-placeholder.svg',
+      photo: uploaded,
       order: Number(req.body.order) || doc.officials.length,
     });
 
@@ -553,6 +573,10 @@ async function createDeveloper(req, res, next) {
       req.flash('error', 'Developer name and role are required.');
       return res.redirect('/admin/site-settings?tab=developers');
     }
+    if (!uploaded) {
+      req.flash('error', 'Please upload a photo for the developer.');
+      return res.redirect('/admin/site-settings?tab=developers');
+    }
 
     const rawLink = String(req.body.link || '').trim();
     const safeLink = rawLink && /^https?:\/\//i.test(rawLink) ? rawLink : '';
@@ -562,7 +586,7 @@ async function createDeveloper(req, res, next) {
       role,
       department: String(req.body.department || 'Technical Wing, NSS Unit No. 713').trim(),
       link: safeLink,
-      photo: uploaded || '/images/developer-placeholder.svg',
+      photo: uploaded,
       order: Number(req.body.order) || doc.developers.length + 1,
     });
 
@@ -637,6 +661,101 @@ async function deleteDeveloper(req, res, next) {
   }
 }
 
+// ===== Campus Facilities Gallery CRUD =====
+const FACILITY_CATEGORIES = ['labs', 'library', 'classrooms', 'stage', 'sports', 'campus', 'other'];
+
+async function createFacility(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const title = String(req.body.title || '').trim();
+    const category = FACILITY_CATEGORIES.includes(req.body.category) ? req.body.category : 'campus';
+
+    if (!title) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Facility title is required.');
+      return res.redirect('/admin/site-settings?tab=facilities');
+    }
+    if (!uploaded) {
+      req.flash('error', 'Please upload a photo of the facility.');
+      return res.redirect('/admin/site-settings?tab=facilities');
+    }
+
+    doc.facilities.push({
+      category,
+      title,
+      description: String(req.body.description || '').trim(),
+      image: uploaded,
+      order: Number(req.body.order) || doc.facilities.length + 1,
+    });
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    req.flash('success', `Facility "${title}" added.`);
+    return res.redirect('/admin/site-settings?tab=facilities');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function updateFacility(req, res, next) {
+  const uploaded = req.file ? (req.file.publicUrl || `/uploads/site/${req.file.filename}`) : '';
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.facilities.id(req.params.facilityId);
+    if (!item) {
+      if (uploaded) safeUnlinkPublicFile(uploaded);
+      req.flash('error', 'Facility not found.');
+      return res.redirect('/admin/site-settings?tab=facilities');
+    }
+
+    const oldImage = item.image;
+    item.category = FACILITY_CATEGORIES.includes(req.body.category) ? req.body.category : item.category;
+    item.title = String(req.body.title || item.title).trim();
+    item.description = String(req.body.description || '').trim();
+    item.order = Number(req.body.order) || 0;
+    if (uploaded) {
+      item.image = uploaded;
+    }
+
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (uploaded && oldImage && oldImage.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldImage);
+    }
+
+    req.flash('success', `Facility "${item.title}" updated.`);
+    return res.redirect('/admin/site-settings?tab=facilities');
+  } catch (err) {
+    if (uploaded) safeUnlinkPublicFile(uploaded);
+    return next(err);
+  }
+}
+
+async function deleteFacility(req, res, next) {
+  try {
+    const doc = await getOrCreateSiteSettingsDoc();
+    const item = doc.facilities.id(req.params.facilityId);
+    if (!item) {
+      req.flash('error', 'Facility not found.');
+      return res.redirect('/admin/site-settings?tab=facilities');
+    }
+    const oldImage = item.image;
+    const title = item.title;
+    item.deleteOne();
+    await doc.save();
+    invalidateSiteSettingsCache();
+    if (oldImage && oldImage.startsWith('/uploads/')) {
+      safeUnlinkPublicFile(oldImage);
+    }
+    req.flash('success', `Facility "${title}" deleted.`);
+    return res.redirect('/admin/site-settings?tab=facilities');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   renderSettings,
   updateHero,
@@ -660,4 +779,7 @@ module.exports = {
   createDeveloper,
   updateDeveloper,
   deleteDeveloper,
+  createFacility,
+  updateFacility,
+  deleteFacility,
 };

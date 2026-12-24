@@ -220,6 +220,83 @@ function buildDefaultDevelopers() {
   ];
 }
 
+const DEFAULT_COURSE_EXTRAS = {
+  HS: {
+    details:
+      'The High School (HS) wing covers Standards 8, 9, and 10 in both Malayalam and English mediums. With strong mentoring, smart classrooms, science & IT labs, and co-curricular clubs (SPC, JRC, Scouts & Guides), students build a solid foundation for SSLC success and lifelong learning.',
+    vision:
+      'To shape curious, disciplined, and compassionate young learners equipped with strong foundational knowledge and moral values.',
+    mission:
+      'To deliver inclusive, activity-based High School education in a safe and welcoming environment that nurtures academic growth, creativity, and civic responsibility.',
+    highlights: ['Malayalam & English Mediums', 'Dedicated SSLC Mentoring', 'Science & IT Labs', 'SPC, JRC & Scouts & Guides'],
+  },
+  HSE: {
+    details:
+      'The Higher Secondary (HSE) wing offers Plus One and Plus Two (+1, +2) programmes across Science, Commerce, and Humanities. Backed by well-equipped Physics, Chemistry, Biology, and Computer labs, library resources, and focused exam coaching, learners prepare confidently for higher education and competitive exams.',
+    vision:
+      'To develop intellectually confident, ethically grounded, and socially committed graduates ready for university education and global opportunities.',
+    mission:
+      'To provide rigorous Higher Secondary instruction, hands-on laboratory learning, career guidance, and holistic development through NSS, NCC, and student clubs.',
+    highlights: ['Biology & Computer Science', 'Commerce & Humanities Streams', 'Well-Equipped Science Labs', 'NSS, NCC & Career Guidance'],
+  },
+  VHSE: {
+    details:
+      'The Vocational Higher Secondary Education (VHSE) wing integrates core Plus One and Plus Two academics with practical, skill-oriented vocational training and on-the-job exposure. Students graduate with both higher-education eligibility and real-world technical competence.',
+    vision:
+      'To empower youth with industry-relevant vocational skills, entrepreneurial mindset, and strong academic excellence.',
+    mission:
+      'To blend classroom instruction with hands-on workshop training, practical internships, and value-based mentorship so every learner is career- and college-ready.',
+    highlights: ['Practical Vocational Workshops', 'On-the-Job Skill Training', 'Computer & Commerce Trades', 'Higher Study & Career Eligibility'],
+  },
+};
+
+function buildDefaultFacilities() {
+  return [
+    {
+      category: 'campus',
+      title: 'Main Gate & Campus',
+      description: 'Welcoming green campus of GVHSS Koyilandy in the heart of Koyilandy, Kozhikode.',
+      image: '/images/school-campus.jpg',
+      order: 1,
+    },
+    {
+      category: 'labs',
+      title: 'Science & Computer Labs',
+      description: 'Physics, Chemistry, Biology, and IT laboratories supporting practical hands-on learning.',
+      image: '/images/facility-placeholder.svg',
+      order: 2,
+    },
+    {
+      category: 'library',
+      title: 'School Library & Reading Room',
+      description: 'Curated academic books, reference volumes, newspapers, and quiet study space for students.',
+      image: '/images/facility-placeholder.svg',
+      order: 3,
+    },
+    {
+      category: 'classrooms',
+      title: 'Smart & Digital Classrooms',
+      description: 'Well-ventilated classrooms enhanced with modern projector and digital teaching aids.',
+      image: '/images/facility-placeholder.svg',
+      order: 4,
+    },
+    {
+      category: 'stage',
+      title: 'School Stage & Auditorium',
+      description: 'Venue for morning assemblies, arts festivals, science expos, and cultural celebrations.',
+      image: '/images/facility-placeholder.svg',
+      order: 5,
+    },
+    {
+      category: 'sports',
+      title: 'Playground & Sports Ground',
+      description: 'Open ground for athletics, football, NCC/SPC drills, and annual sports meets.',
+      image: '/images/facility-placeholder.svg',
+      order: 6,
+    },
+  ];
+}
+
 function buildDefaultSettingsData() {
   return {
     key: 'default',
@@ -233,14 +310,21 @@ function buildDefaultSettingsData() {
       buttonLabel: 'About Our School',
       buttonUrl: '/about',
     },
-    courses: (schoolInfo.courses || []).map((c, idx) => ({
-      code: c.code,
-      title: c.title,
-      classes: c.classes,
-      summary: c.summary,
-      branches: Array.isArray(c.branches) ? c.branches : [],
-      order: idx,
-    })),
+    courses: (schoolInfo.courses || []).map((c, idx) => {
+      const extra = DEFAULT_COURSE_EXTRAS[String(c.code || '').toUpperCase()] || {};
+      return {
+        code: c.code,
+        title: c.title,
+        classes: c.classes,
+        summary: c.summary,
+        details: extra.details || '',
+        vision: extra.vision || '',
+        mission: extra.mission || '',
+        highlights: extra.highlights || [],
+        branches: Array.isArray(c.branches) ? c.branches : [],
+        order: idx,
+      };
+    }),
     about: {
       subtitle: 'Government Vocational Higher Secondary School, Koyilandy, Kozhikode District, Kerala',
       missionTitle: 'Our Mission',
@@ -285,8 +369,10 @@ function buildDefaultSettingsData() {
     clubs: buildDefaultClubs(),
     officials: buildDefaultOfficials(),
     developers: buildDefaultDevelopers(),
+    facilities: buildDefaultFacilities(),
     defaultsSeededV2: true,
     defaultsSeededV3: true,
+    defaultsSeededV4: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -330,6 +416,23 @@ async function getOrCreateSiteSettingsDoc() {
       }
       doc.footer.developedBy = 'Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713)';
       doc.defaultsSeededV3 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV4) {
+      if (!doc.facilities || doc.facilities.length === 0) {
+        doc.facilities = buildDefaultFacilities();
+      }
+      if (Array.isArray(doc.courses)) {
+        for (const c of doc.courses) {
+          const extra = DEFAULT_COURSE_EXTRAS[String(c.code || '').toUpperCase()];
+          if (!extra) continue;
+          if (!c.details) c.details = extra.details;
+          if (!c.vision) c.vision = extra.vision;
+          if (!c.mission) c.mission = extra.mission;
+          if (!c.highlights || c.highlights.length === 0) c.highlights = extra.highlights;
+        }
+      }
+      doc.defaultsSeededV4 = true;
       changed = true;
     }
     if (changed) {

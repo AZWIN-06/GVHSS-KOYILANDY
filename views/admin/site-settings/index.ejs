@@ -20,6 +20,7 @@
     <a href="/admin/site-settings?tab=principals" class="btn btn-sm <%= activeTab === 'principals' ? 'btn-primary' : 'btn-outline' %>">Principals (<%= settings.principals.length %>)</a>
     <a href="/admin/site-settings?tab=clubs" class="btn btn-sm <%= activeTab === 'clubs' ? 'btn-primary' : 'btn-outline' %>">Clubs &amp; Units (<%= (settings.clubs || []).length %>)</a>
     <a href="/admin/site-settings?tab=officials" class="btn btn-sm <%= activeTab === 'officials' ? 'btn-primary' : 'btn-outline' %>">Officials &amp; PTA (<%= (settings.officials || []).length %>)</a>
+    <a href="/admin/site-settings?tab=facilities" class="btn btn-sm <%= activeTab === 'facilities' ? 'btn-primary' : 'btn-outline' %>">Facilities (<%= (settings.facilities || []).length %>)</a>
     <a href="/admin/site-settings?tab=developers" class="btn btn-sm <%= activeTab === 'developers' ? 'btn-primary' : 'btn-outline' %>">Developers (<%= (settings.developers || []).length %>)</a>
     <a href="/admin/site-settings?tab=contact" class="btn btn-sm <%= activeTab === 'contact' ? 'btn-primary' : 'btn-outline' %>">Contact &amp; Footer</a>
   </div>
@@ -120,6 +121,22 @@
               <label for="newCourseBranches">Sub-branches (comma-separated)</label>
               <input type="text" id="newCourseBranches" name="branches" placeholder="e.g. Biology Science, Computer Science, Commerce, Humanities">
             </div>
+            <div class="form-group full">
+              <label for="newCourseDetails">Detailed Overview (shown when clicked)</label>
+              <textarea id="newCourseDetails" name="details" style="min-height:90px;"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="newCourseVision">Wing Vision</label>
+              <textarea id="newCourseVision" name="vision" style="min-height:80px;"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="newCourseMission">Wing Mission</label>
+              <textarea id="newCourseMission" name="mission" style="min-height:80px;"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="newCourseHighlights">Key Highlights (comma-separated)</label>
+              <input type="text" id="newCourseHighlights" name="highlights" placeholder="e.g. Smart Classrooms, Science Labs, Career Guidance">
+            </div>
           </div>
           <div class="mt-2">
             <button type="submit" class="btn btn-primary">+ Add Course</button>
@@ -166,9 +183,26 @@
                   <label>Sub-branches (comma-separated)</label>
                   <input type="text" name="branches" value="<%= Array.isArray(c.branches) ? c.branches.join(', ') : '' %>">
                 </div>
+                <div class="form-group full">
+                  <label>Detailed Overview (shown on /courses/<%= String(c.code || '').toLowerCase() %>)</label>
+                  <textarea name="details" style="min-height:90px;"><%= c.details || '' %></textarea>
+                </div>
+                <div class="form-group">
+                  <label>Wing Vision</label>
+                  <textarea name="vision" style="min-height:80px;"><%= c.vision || '' %></textarea>
+                </div>
+                <div class="form-group">
+                  <label>Wing Mission</label>
+                  <textarea name="mission" style="min-height:80px;"><%= c.mission || '' %></textarea>
+                </div>
+                <div class="form-group full">
+                  <label>Key Highlights (comma-separated)</label>
+                  <input type="text" name="highlights" value="<%= Array.isArray(c.highlights) ? c.highlights.join(', ') : '' %>">
+                </div>
               </div>
-              <div class="mt-2">
+              <div class="btn-group mt-2">
                 <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+                <a href="/courses/<%= String(c.code || '').toLowerCase() %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Preview /courses/<%= String(c.code || '').toLowerCase() %> &nearr;</a>
               </div>
             </form>
           </div>
@@ -321,8 +355,8 @@
               <input type="number" name="order" value="<%= settings.principals.length %>">
             </div>
             <div class="form-group">
-              <label>Portrait Photo (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
-              <input type="file" name="photo" accept="image/*">
+              <label>Portrait Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" name="photo" accept="image/*" required>
             </div>
             <div class="form-group full">
               <label>Short Message</label>
@@ -436,8 +470,8 @@
               <input type="number" name="order" value="<%= (settings.clubs || []).length + 1 %>">
             </div>
             <div class="form-group">
-              <label>Banner / Logo Image (optional, max 5 MB)</label>
-              <input type="file" name="image" accept="image/*">
+              <label>Banner / Logo Image <span class="req">*</span> (max 5 MB)</label>
+              <input type="file" name="image" accept="image/*" required>
             </div>
             <div class="form-group full">
               <label>Short Description</label>
@@ -563,8 +597,8 @@
               <input type="number" name="order" value="<%= (settings.officials || []).length + 1 %>">
             </div>
             <div class="form-group">
-              <label>Portrait Photo (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
-              <input type="file" name="photo" accept="image/*">
+              <label>Portrait Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" name="photo" accept="image/*" required>
             </div>
             <div class="form-group full">
               <label>Short Note / Message (optional)</label>
@@ -649,6 +683,106 @@
     </div>
   <% } %>
 
+  <% if (activeTab === 'facilities') { %>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3>Add Campus Facility Photo (Labs, Library, Classrooms, Stage, Sports…)</h3>
+        <a href="/facilities" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Preview /facilities &nearr;</a>
+      </div>
+      <div class="card-body">
+        <form action="/admin/site-settings/facilities" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Category</label>
+              <select name="category">
+                <option value="labs">Labs (Physics, Chemistry, Biology, IT)</option>
+                <option value="library">Library &amp; Reading Room</option>
+                <option value="classrooms">Classrooms &amp; Smart Rooms</option>
+                <option value="stage">Stage &amp; Auditorium</option>
+                <option value="sports">Playground &amp; Sports</option>
+                <option value="campus">Campus / Main Gate</option>
+                <option value="other">Other Facility</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Title <span class="req">*</span></label>
+              <input type="text" name="title" required placeholder="e.g. Physics Lab, School Library">
+            </div>
+            <div class="form-group">
+              <label>Display Order</label>
+              <input type="number" name="order" value="<%= (settings.facilities || []).length + 1 %>">
+            </div>
+            <div class="form-group">
+              <label>Facility Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" name="image" accept="image/*" required>
+            </div>
+            <div class="form-group full">
+              <label>Short Description</label>
+              <textarea name="description" style="min-height:70px;" placeholder="Briefly describe this facility"></textarea>
+            </div>
+          </div>
+          <div class="mt-2">
+            <button type="submit" class="btn btn-primary">+ Add Facility Photo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid grid-1" style="gap:1rem;">
+      <% [...(settings.facilities || [])].sort((a,b) => (a.order||0) - (b.order||0)).forEach((fac) => { %>
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <img src="<%= fac.image %>" alt="" class="thumb">
+              <div>
+                <h3 class="mb-0"><%= fac.title %> <span class="badge badge-info"><%= fac.category %></span></h3>
+              </div>
+            </div>
+            <form action="/admin/site-settings/facilities/<%= fac._id %>/delete" method="POST" class="inline-form" data-confirm="Delete facility '<%= fac.title %>'?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+          <div class="card-body">
+            <form action="/admin/site-settings/facilities/<%= fac._id %>" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Category</label>
+                  <select name="category">
+                    <% ['labs','library','classrooms','stage','sports','campus','other'].forEach((cat) => { %>
+                      <option value="<%= cat %>" <%= fac.category === cat ? 'selected' : '' %>><%= cat %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Title</label>
+                  <input type="text" name="title" value="<%= fac.title %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Display Order</label>
+                  <input type="number" name="order" value="<%= fac.order || 0 %>">
+                </div>
+                <div class="form-group">
+                  <label>Replace Photo (optional)</label>
+                  <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group full">
+                  <label>Short Description</label>
+                  <textarea name="description" style="min-height:70px;"><%= fac.description %></textarea>
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Facility</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
   <% if (activeTab === 'developers') { %>
     <div class="card mb-3">
       <div class="card-header">
@@ -680,8 +814,8 @@
               <input type="number" name="order" value="<%= (settings.developers || []).length + 1 %>">
             </div>
             <div class="form-group">
-              <label>Photo (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
-              <input type="file" name="photo" accept="image/*">
+              <label>Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <input type="file" name="photo" accept="image/*" required>
             </div>
           </div>
           <div class="mt-2">

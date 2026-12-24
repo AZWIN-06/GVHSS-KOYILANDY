@@ -5,7 +5,23 @@ const courseItemSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, maxlength: 120 },
   classes: { type: String, trim: true, default: '', maxlength: 100 },
   summary: { type: String, trim: true, default: '', maxlength: 500 },
+  details: { type: String, trim: true, default: '', maxlength: 2500 },
+  vision: { type: String, trim: true, default: '', maxlength: 1000 },
+  mission: { type: String, trim: true, default: '', maxlength: 1000 },
+  highlights: { type: [String], default: [] },
   branches: { type: [String], default: [] },
+  order: { type: Number, default: 0 },
+});
+
+const facilityItemSchema = new mongoose.Schema({
+  category: {
+    type: String,
+    enum: ['labs', 'library', 'classrooms', 'stage', 'sports', 'campus', 'other'],
+    default: 'campus',
+  },
+  title: { type: String, required: true, trim: true, maxlength: 140 },
+  description: { type: String, trim: true, default: '', maxlength: 500 },
+  image: { type: String, required: true },
   order: { type: Number, default: 0 },
 });
 
@@ -122,11 +138,19 @@ const siteSettingsSchema = new mongoose.Schema(
       type: [developerItemSchema],
       default: [],
     },
+    facilities: {
+      type: [facilityItemSchema],
+      default: [],
+    },
     defaultsSeededV2: {
       type: Boolean,
       default: false,
     },
     defaultsSeededV3: {
+      type: Boolean,
+      default: false,
+    },
+    defaultsSeededV4: {
       type: Boolean,
       default: false,
     },
