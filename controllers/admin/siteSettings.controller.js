@@ -466,17 +466,19 @@ async function createOfficial(req, res, next) {
     const doc = await getOrCreateSiteSettingsDoc();
     const name = String(req.body.name || '').trim();
     const designation = String(req.body.designation || '').trim();
-    const category = ['state', 'education', 'pta', 'other'].includes(req.body.category)
+    const category = ['state', 'education', 'pta', 'ssg', 'other'].includes(req.body.category)
       ? req.body.category
       : 'education';
+    const showPhoto = req.body.showPhoto === 'on' || req.body.showPhoto === 'true';
 
     if (!name || !designation) {
       if (uploaded) safeUnlinkPublicFile(uploaded);
       req.flash('error', 'Designation and name are required.');
       return res.redirect('/admin/site-settings?tab=officials');
     }
-    if (!uploaded) {
-      req.flash('error', 'Please upload a portrait photo for this member.');
+    // Only require a profile photo for main/key role persons (President, Secretary, Minister, etc.)
+    if (showPhoto && !uploaded) {
+      req.flash('error', 'Profile photo is required for key role persons (uncheck "Key Role — Show Photo" for general members).');
       return res.redirect('/admin/site-settings?tab=officials');
     }
 
@@ -488,7 +490,8 @@ async function createOfficial(req, res, next) {
       phone: String(req.body.phone || '').trim(),
       email: String(req.body.email || '').trim(),
       message: String(req.body.message || '').trim(),
-      photo: uploaded,
+      photo: uploaded || '',
+      showPhoto,
       order: Number(req.body.order) || doc.officials.length,
     });
 
@@ -514,7 +517,7 @@ async function updateOfficial(req, res, next) {
     }
 
     const oldPhoto = item.photo;
-    item.category = ['state', 'education', 'pta', 'other'].includes(req.body.category)
+    item.category = ['state', 'education', 'pta', 'ssg', 'other'].includes(req.body.category)
       ? req.body.category
       : item.category;
     item.designation = String(req.body.designation || item.designation).trim();
@@ -523,6 +526,7 @@ async function updateOfficial(req, res, next) {
     item.phone = String(req.body.phone || '').trim();
     item.email = String(req.body.email || '').trim();
     item.message = String(req.body.message || '').trim();
+    item.showPhoto = req.body.showPhoto === 'on' || req.body.showPhoto === 'true';
     item.order = Number(req.body.order) || 0;
     if (uploaded) {
       item.photo = uploaded;

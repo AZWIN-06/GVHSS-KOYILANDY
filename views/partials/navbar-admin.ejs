@@ -8,25 +8,38 @@
       </span>
     </a>
 
-    <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">&#9776;</button>
+    <div class="nav-actions">
+      <ul class="nav-links nav-primary">
+        <li><a href="/admin/dashboard" class="<%= currentPath === '/admin/dashboard' ? 'active' : '' %>">Dashboard</a></li>
+        <li><a href="/admin/students" class="<%= currentPath.startsWith('/admin/students') ? 'active' : '' %>">Students</a></li>
+        <li><a href="/admin/faculty" class="<%= currentPath.startsWith('/admin/faculty') ? 'active' : '' %>">Faculty</a></li>
+        <li><a href="/admin/requests" class="<%= currentPath.startsWith('/admin/requests') ? 'active' : '' %>">Requests</a></li>
+      </ul>
 
-    <ul class="nav-links" data-nav-links>
-      <li><a href="/admin/dashboard" class="<%= currentPath === '/admin/dashboard' ? 'active' : '' %>">Dashboard</a></li>
-      <li><a href="/admin/students" class="<%= currentPath.startsWith('/admin/students') ? 'active' : '' %>">Students</a></li>
-      <li><a href="/admin/faculty" class="<%= currentPath.startsWith('/admin/faculty') ? 'active' : '' %>">Faculty</a></li>
-      <li><a href="/admin/classes" class="<%= currentPath.startsWith('/admin/classes') ? 'active' : '' %>">Classes</a></li>
-      <li><a href="/admin/timetable" class="<%= currentPath.startsWith('/admin/timetable') ? 'active' : '' %>">Timetable</a></li>
-      <li><a href="/admin/requests" class="<%= currentPath.startsWith('/admin/requests') ? 'active' : '' %>">Requests</a></li>
-      <li><a href="/admin/events" class="<%= currentPath.startsWith('/admin/events') ? 'active' : '' %>">Events</a></li>
-      <li><a href="/admin/slides" class="<%= currentPath.startsWith('/admin/slides') ? 'active' : '' %>">Slides</a></li>
-      <li><a href="/admin/site-settings" class="<%= currentPath.startsWith('/admin/site-settings') ? 'active' : '' %>">Site Settings</a></li>
-      <li><a href="/" title="Preview public website">View Site</a></li>
-      <li>
-        <form action="/logout" method="POST" class="inline-form">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button type="submit" class="nav-btn-link">Logout</button>
-        </form>
-      </li>
-    </ul>
+      <div class="nav-menu-wrap" data-nav-menu>
+        <button class="nav-menu-btn" type="button" data-nav-menu-btn aria-label="More admin options" aria-expanded="false" title="Menu">
+          <span>&#9776;</span>
+        </button>
+        <ul class="nav-dropdown" data-nav-dropdown>
+          <li class="nav-mobile-only"><a href="/admin/dashboard" class="<%= currentPath === '/admin/dashboard' ? 'active' : '' %>">Dashboard</a></li>
+          <li class="nav-mobile-only"><a href="/admin/students" class="<%= currentPath.startsWith('/admin/students') ? 'active' : '' %>">Students</a></li>
+          <li class="nav-mobile-only"><a href="/admin/faculty" class="<%= currentPath.startsWith('/admin/faculty') ? 'active' : '' %>">Faculty</a></li>
+          <li class="nav-mobile-only"><a href="/admin/requests" class="<%= currentPath.startsWith('/admin/requests') ? 'active' : '' %>">Requests</a></li>
+          <li><a href="/admin/classes" class="<%= currentPath.startsWith('/admin/classes') ? 'active' : '' %>">Classes</a></li>
+          <li><a href="/admin/timetable" class="<%= currentPath.startsWith('/admin/timetable') ? 'active' : '' %>">Timetable</a></li>
+          <li><a href="/admin/events" class="<%= currentPath.startsWith('/admin/events') ? 'active' : '' %>">Events</a></li>
+          <li><a href="/admin/slides" class="<%= currentPath.startsWith('/admin/slides') ? 'active' : '' %>">Slides</a></li>
+          <li><a href="/admin/site-settings" class="<%= currentPath.startsWith('/admin/site-settings') ? 'active' : '' %>">Site Settings</a></li>
+          <li class="nav-divider"></li>
+          <li><a href="/" title="Preview public website">View Public Site</a></li>
+          <li>
+            <form action="/logout" method="POST" class="inline-form" style="display:block;">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="nav-dropdown-btn">Logout</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
 </header>

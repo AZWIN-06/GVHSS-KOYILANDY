@@ -354,8 +354,14 @@
               <label>Display Order</label>
               <input type="number" name="order" value="<%= settings.principals.length %>">
             </div>
+            <div class="form-group full">
+              <label class="checkbox-row">
+                <input type="checkbox" name="showPhoto" checked data-official-photo-toggle="photo">
+                <span>Key Role Person — Show &amp; require profile photo (President, Secretary, Chairperson, Minister, etc.)</span>
+              </label>
+            </div>
             <div class="form-group">
-              <label>Portrait Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <label>Portrait Photo <span class="req" data-photo-req-star>*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
               <input type="file" name="photo" accept="image/*" required>
             </div>
             <div class="form-group full">
@@ -421,6 +427,12 @@
                 <div class="form-group">
                   <label>Replace Photo (optional)</label>
                   <input type="file" name="photo" accept="image/*">
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input type="checkbox" name="showPhoto" <%= m.showPhoto !== false ? 'checked' : '' %>>
+                    <span>Key Role Person — Show profile photo card (uncheck for clean text-only member row)</span>
+                  </label>
                 </div>
                 <div class="form-group full">
                   <label>Short Message</label>
@@ -569,8 +581,9 @@
               <select name="category">
                 <option value="state">Government of Kerala (CM, Education Minister…)</option>
                 <option value="education">Department Officials (ACS, DGE, SSK, KITE, DDE, AEO/DEO…)</option>
-                <option value="pta">PTA Executive Committee</option>
-                <option value="other">Other Members / SMC / Local Body</option>
+                <option value="pta">PTA &amp; MPTA Committee</option>
+                <option value="ssg">School Support Group (SSG)</option>
+                <option value="other">SMC &amp; Other Members</option>
               </select>
             </div>
             <div class="form-group">
@@ -597,8 +610,14 @@
               <label>Display Order</label>
               <input type="number" name="order" value="<%= (settings.officials || []).length + 1 %>">
             </div>
+            <div class="form-group full">
+              <label class="checkbox-row">
+                <input type="checkbox" name="showPhoto" checked data-official-photo-toggle="photo">
+                <span>Key Role Person — Show &amp; require profile photo (President, Secretary, Chairperson, Minister, etc.)</span>
+              </label>
+            </div>
             <div class="form-group">
-              <label>Portrait Photo <span class="req">*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
+              <label>Portrait Photo <span class="req" data-photo-req-star>*</span> (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
               <input type="file" name="photo" accept="image/*" required>
             </div>
             <div class="form-group full">
@@ -618,9 +637,19 @@
         <div class="card">
           <div class="card-header">
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="" class="avatar avatar-sm">
+              <% if (m.showPhoto !== false) { %>
+                <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="" class="avatar avatar-sm">
+              <% } else { %>
+                <span class="avatar avatar-sm" style="font-size:0.8rem;"><%= m.name.charAt(0).toUpperCase() %></span>
+              <% } %>
               <div>
-                <h3 class="mb-0"><%= m.name %> <span class="badge <%= m.category === 'state' ? 'badge-warning' : m.category === 'education' ? 'badge-info' : m.category === 'pta' ? 'badge-success' : 'badge-neutral' %>"><%= m.category === 'state' ? 'Govt. of Kerala' : m.category === 'education' ? 'Dept. Official' : m.category === 'pta' ? 'PTA' : 'Other / SMC' %></span></h3>
+                <h3 class="mb-0">
+                  <%= m.name %>
+                  <span class="badge <%= m.category === 'state' ? 'badge-warning' : m.category === 'education' ? 'badge-info' : m.category === 'pta' ? 'badge-success' : m.category === 'ssg' ? 'badge-info' : 'badge-neutral' %>">
+                    <%= m.category === 'state' ? 'Govt. of Kerala' : m.category === 'education' ? 'Dept. Official' : m.category === 'pta' ? 'PTA' : m.category === 'ssg' ? 'SSG' : 'Other / SMC' %>
+                  </span>
+                  <% if (m.showPhoto === false) { %><span class="badge badge-neutral">Text Only</span><% } %>
+                </h3>
                 <span class="text-sm text-muted"><%= m.designation %></span>
               </div>
             </div>
@@ -638,8 +667,9 @@
                   <select name="category">
                     <option value="state" <%= m.category === 'state' ? 'selected' : '' %>>Government of Kerala (State Leadership)</option>
                     <option value="education" <%= m.category === 'education' ? 'selected' : '' %>>Department Officials</option>
-                    <option value="pta" <%= m.category === 'pta' ? 'selected' : '' %>>PTA Executive Committee</option>
-                    <option value="other" <%= m.category === 'other' ? 'selected' : '' %>>Other Members / SMC</option>
+                    <option value="pta" <%= m.category === 'pta' ? 'selected' : '' %>>PTA &amp; MPTA Committee</option>
+                    <option value="ssg" <%= m.category === 'ssg' ? 'selected' : '' %>>School Support Group (SSG)</option>
+                    <option value="other" <%= m.category === 'other' ? 'selected' : '' %>>SMC &amp; Other Members</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -669,6 +699,12 @@
                 <div class="form-group">
                   <label>Replace Photo (optional)</label>
                   <input type="file" name="photo" accept="image/*">
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input type="checkbox" name="showPhoto" <%= m.showPhoto !== false ? 'checked' : '' %>>
+                    <span>Key Role Person — Show profile photo card (uncheck for clean text-only member row)</span>
+                  </label>
                 </div>
                 <div class="form-group full">
                   <label>Message / Note</label>
@@ -879,6 +915,12 @@
                 <div class="form-group">
                   <label>Replace Photo (optional)</label>
                   <input type="file" name="photo" accept="image/*">
+                </div>
+                <div class="form-group full">
+                  <label class="checkbox-row">
+                    <input type="checkbox" name="showPhoto" <%= m.showPhoto !== false ? 'checked' : '' %>>
+                    <span>Key Role Person — Show profile photo card (uncheck for clean text-only member row)</span>
+                  </label>
                 </div>
               </div>
               <div class="mt-2">

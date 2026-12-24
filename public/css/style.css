@@ -1222,7 +1222,7 @@ tbody tr:last-child td {
 
 @media (max-width: 768px) {
   .nav-toggle { display: inline-flex; }
-  .nav-links {
+  .nav-links:not(.nav-primary) {
     display: none;
     position: absolute;
     top: 68px;
@@ -1235,9 +1235,9 @@ tbody tr:last-child td {
     border-top: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: var(--shadow-lg);
   }
-  .nav-links.open { display: flex; }
-  .nav-links a, .nav-links button.nav-btn-link { width: 100%; justify-content: flex-start; }
-  .nav-links a.nav-cta { margin-left: 0; margin-top: 0.35rem; justify-content: center; }
+  .nav-links:not(.nav-primary).open { display: flex; }
+  .nav-links:not(.nav-primary) a, .nav-links:not(.nav-primary) button.nav-btn-link { width: 100%; justify-content: flex-start; }
+  .nav-links:not(.nav-primary) a.nav-cta { margin-left: 0; margin-top: 0.35rem; justify-content: center; }
 
   .grid-2, .grid-3, .grid-4, .form-grid, .detail-grid, .footer-grid {
     grid-template-columns: 1fr;
@@ -1267,7 +1267,7 @@ tbody tr:last-child td {
 
 @media (max-width: 1080px) {
   .nav-toggle { display: inline-flex; }
-  .nav-links {
+  .nav-links:not(.nav-primary) {
     display: none;
     position: absolute;
     top: 68px;
@@ -1282,9 +1282,9 @@ tbody tr:last-child td {
     max-height: calc(100vh - 68px);
     overflow-y: auto;
   }
-  .nav-links.open { display: flex; }
-  .nav-links a, .nav-links button.nav-btn-link { width: 100%; justify-content: flex-start; min-height: 44px; }
-  .nav-links a.nav-cta { margin-left: 0; margin-top: 0.35rem; justify-content: center; }
+  .nav-links:not(.nav-primary).open { display: flex; }
+  .nav-links:not(.nav-primary) a, .nav-links:not(.nav-primary) button.nav-btn-link { width: 100%; justify-content: flex-start; min-height: 44px; }
+  .nav-links:not(.nav-primary) a.nav-cta { margin-left: 0; margin-top: 0.35rem; justify-content: center; }
 }
 
 @media (max-width: 480px) {
@@ -1796,4 +1796,141 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+}
+
+/* Compact text-only cards for non-featured committee members */
+.compact-members-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.compact-member-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ===== Clean Top Navbar + 3-Line Menu Dropdown ===== */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-menu-wrap {
+  position: relative;
+}
+
+.nav-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-menu-btn:hover,
+.nav-menu-btn[aria-expanded="true"] {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+}
+
+.nav-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 230px;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem;
+  background: var(--navy-dark);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 250;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+}
+
+.nav-dropdown.open {
+  display: block;
+}
+
+.nav-dropdown li {
+  margin: 0;
+  padding: 0;
+}
+
+.nav-dropdown a,
+.nav-dropdown button.nav-dropdown-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-dropdown a:hover,
+.nav-dropdown a.active,
+.nav-dropdown button.nav-dropdown-btn:hover {
+  color: var(--gold-light);
+  background: transparent;
+}
+
+.nav-dropdown .nav-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0.35rem 0.5rem;
+}
+
+.nav-mobile-only {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .nav-primary {
+    display: none;
+  }
+  .nav-mobile-only {
+    display: block;
+  }
+  .nav-dropdown {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    min-width: 0;
+    padding: 0.65rem 1.1rem 1rem;
+  }
+  .nav-dropdown a,
+  .nav-dropdown button.nav-dropdown-btn {
+    min-height: 44px;
+  }
 }

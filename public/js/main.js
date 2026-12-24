@@ -1,5 +1,5 @@
 (function () {
-  // Mobile navbar toggle
+  // Legacy mobile navbar toggle (faculty / student navbars)
   const navToggle = document.querySelector('[data-nav-toggle]');
   const navLinks = document.querySelector('[data-nav-links]');
   if (navToggle && navLinks) {
@@ -7,6 +7,59 @@
       navLinks.classList.toggle('open');
     });
   }
+
+  // 3-line menu dropdown toggle (desktop + mobile for public & admin navbars)
+  document.querySelectorAll('[data-nav-menu]').forEach((wrap) => {
+    const btn = wrap.querySelector('[data-nav-menu-btn]');
+    const dropdown = wrap.querySelector('[data-nav-dropdown]');
+    if (!btn || !dropdown) return;
+
+    const closeMenu = () => {
+      dropdown.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !dropdown.classList.contains('open');
+      document.querySelectorAll('[data-nav-dropdown].open').forEach((d) => d.classList.remove('open'));
+      document.querySelectorAll('[data-nav-menu-btn][aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      if (willOpen) {
+        dropdown.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    dropdown.addEventListener('click', (e) => {
+      if (e.target.closest('a')) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) closeMenu();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+  });
+
+  // Officials Admin form: toggle photo requirement based on "Key Role" checkbox
+  document.querySelectorAll('[data-official-photo-toggle]').forEach((checkbox) => {
+    const targetName = checkbox.getAttribute('data-official-photo-toggle');
+    const form = checkbox.closest('form');
+    const fileInput = form ? form.querySelector(`input[name="${targetName}"]`) : null;
+    const reqStar = form ? form.querySelector('[data-photo-req-star]') : null;
+    if (!fileInput) return;
+    const sync = () => {
+      const isKey = checkbox.checked;
+      fileInput.required = isKey;
+      if (reqStar) reqStar.style.display = isKey ? 'inline' : 'none';
+    };
+    checkbox.addEventListener('change', sync);
+    sync();
+  });
 
   // Dismissible flash alerts
   document.querySelectorAll('[data-dismiss="alert"]').forEach((btn) => {

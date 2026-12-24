@@ -8,17 +8,32 @@
       </span>
     </a>
 
-    <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">&#9776;</button>
+    <div class="nav-actions">
+      <ul class="nav-links nav-primary">
+        <li><a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
+        <li><a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">About Us</a></li>
+        <li><a href="/events" class="<%= currentPath.startsWith('/events') ? 'active' : '' %>">Events</a></li>
+        <li><a href="/login" class="nav-cta">Portal Login</a></li>
+      </ul>
 
-    <ul class="nav-links" data-nav-links>
-      <li><a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
-      <li><a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">About Us</a></li>
-      <li><a href="/facilities" class="<%= currentPath.startsWith('/facilities') ? 'active' : '' %>">Facilities</a></li>
-      <li><a href="/clubs" class="<%= currentPath === '/clubs' ? 'active' : '' %>">Clubs</a></li>
-      <li><a href="/officials" class="<%= currentPath === '/officials' ? 'active' : '' %>">Officials</a></li>
-      <li><a href="/events" class="<%= currentPath.startsWith('/events') ? 'active' : '' %>">Events</a></li>
-      <li><a href="/about#contact" class="<%= currentPath === '/contact' ? 'active' : '' %>">Contact Us</a></li>
-      <li><a href="/login" class="nav-cta">Portal Login</a></li>
-    </ul>
+      <div class="nav-menu-wrap" data-nav-menu>
+        <button class="nav-menu-btn" type="button" data-nav-menu-btn aria-label="More navigation options" aria-expanded="false" title="Menu">
+          <span>&#9776;</span>
+        </button>
+        <ul class="nav-dropdown" data-nav-dropdown>
+          <li class="nav-mobile-only"><a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
+          <li class="nav-mobile-only"><a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">About Us</a></li>
+          <li class="nav-mobile-only"><a href="/events" class="<%= currentPath.startsWith('/events') ? 'active' : '' %>">Events</a></li>
+          <li><a href="/facilities" class="<%= currentPath.startsWith('/facilities') ? 'active' : '' %>">Campus Facilities</a></li>
+          <li><a href="/clubs" class="<%= currentPath === '/clubs' ? 'active' : '' %>">Clubs, NCC, SPC &amp; NSS</a></li>
+          <li><a href="/officials" class="<%= currentPath === '/officials' ? 'active' : '' %>">Leadership, PTA &amp; SSG</a></li>
+          <li><a href="/about#contact" class="<%= currentPath === '/contact' ? 'active' : '' %>">Contact Us</a></li>
+          <li><a href="/developers" class="<%= currentPath === '/developers' ? 'active' : '' %>">Developers &amp; Credits</a></li>
+          <li class="nav-mobile-only" style="margin-top:0.35rem; border-top:1px solid rgba(255,255,255,0.12); padding-top:0.45rem;">
+            <a href="/login" class="nav-cta" style="justify-content:center;">Portal Login</a>
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
 </header>

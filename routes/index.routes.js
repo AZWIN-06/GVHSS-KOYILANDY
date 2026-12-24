@@ -164,11 +164,12 @@ router.get('/officials', async (req, res, next) => {
       ? [...siteSettings.officials].sort((a, b) => (a.order || 0) - (b.order || 0))
       : [];
     res.render('public/officials', {
-      title: 'Leadership & Administration',
+      title: 'Leadership, PTA & SSG',
       siteSettings,
       stateOfficials: allOfficials.filter((o) => o.category === 'state'),
       educationOfficials: allOfficials.filter((o) => o.category === 'education'),
       ptaMembers: allOfficials.filter((o) => o.category === 'pta'),
+      ssgMembers: allOfficials.filter((o) => o.category === 'ssg'),
       otherMembers: allOfficials.filter((o) => o.category === 'other'),
     });
   } catch (err) {

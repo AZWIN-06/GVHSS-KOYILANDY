@@ -197,6 +197,7 @@ function buildDefaultOfficials() {
       email: '',
       message: 'Supporting student welfare and campus development in partnership with teachers and parents.',
       photo: '/images/official-placeholder.svg',
+      showPhoto: true,
       order: 9,
     },
     {
@@ -208,7 +209,20 @@ function buildDefaultOfficials() {
       email: '',
       message: '',
       photo: '/images/official-placeholder.svg',
+      showPhoto: true,
       order: 10,
+    },
+    {
+      category: 'pta',
+      designation: 'PTA Secretary',
+      name: 'Update Name',
+      organization: 'Parent-Teacher Association, GVHSS Koyilandy',
+      phone: 'Update Phone',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      showPhoto: true,
+      order: 11,
     },
     {
       category: 'pta',
@@ -219,18 +233,68 @@ function buildDefaultOfficials() {
       email: '',
       message: '',
       photo: '/images/official-placeholder.svg',
-      order: 11,
+      showPhoto: true,
+      order: 12,
+    },
+    {
+      category: 'ssg',
+      designation: 'SSG Convenor / Chairperson',
+      name: 'Update Name',
+      organization: 'School Support Group (SSG), GVHSS Koyilandy',
+      phone: 'Update Phone',
+      email: '',
+      message: 'Coordinating academic, mentoring, and community support initiatives.',
+      photo: '/images/official-placeholder.svg',
+      showPhoto: true,
+      order: 13,
+    },
+    {
+      category: 'ssg',
+      designation: 'SSG Secretary',
+      name: 'Update Name',
+      organization: 'School Support Group (SSG), GVHSS Koyilandy',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '/images/official-placeholder.svg',
+      showPhoto: true,
+      order: 14,
+    },
+    {
+      category: 'ssg',
+      designation: 'SSG Executive Member',
+      name: 'Update Member Name',
+      organization: 'School Support Group (SSG)',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '',
+      showPhoto: false,
+      order: 15,
     },
     {
       category: 'other',
-      designation: 'SMC / Local Body Representative',
+      designation: 'SMC Chairperson',
       name: 'Update Name',
       organization: 'School Management Committee, GVHSS Koyilandy',
       phone: '',
       email: '',
       message: 'Community representative supporting public education initiatives at GVHSS Koyilandy.',
       photo: '/images/official-placeholder.svg',
-      order: 12,
+      showPhoto: true,
+      order: 16,
+    },
+    {
+      category: 'other',
+      designation: 'SMC / Local Body Member',
+      name: 'Update Member Name',
+      organization: 'Koyilandy Municipality / School Development',
+      phone: '',
+      email: '',
+      message: '',
+      photo: '',
+      showPhoto: false,
+      order: 17,
     },
   ];
 }
@@ -425,6 +489,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV4: true,
     defaultsSeededV5: true,
     defaultsSeededV6: true,
+    defaultsSeededV7: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -508,6 +573,24 @@ async function getOrCreateSiteSettingsDoc() {
       );
       doc.officials = [...newLeaders, ...keepMembers];
       doc.defaultsSeededV6 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV7) {
+      const hasSsg = (doc.officials || []).some((o) => o.category === 'ssg');
+      const hasPtaSec = (doc.officials || []).some(
+        (o) => o.category === 'pta' && /secretary/i.test(o.designation || '')
+      );
+      const defaults = buildDefaultOfficials();
+      if (!hasPtaSec) {
+        const ptaSec = defaults.find(
+          (o) => o.category === 'pta' && /secretary/i.test(o.designation)
+        );
+        if (ptaSec) doc.officials.push(ptaSec);
+      }
+      if (!hasSsg) {
+        defaults.filter((o) => o.category === 'ssg').forEach((o) => doc.officials.push(o));
+      }
+      doc.defaultsSeededV7 = true;
       changed = true;
     }
     if (changed) {
