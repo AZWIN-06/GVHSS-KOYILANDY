@@ -53,8 +53,8 @@
           </div>
 
           <div class="form-group full">
-            <label for="image">Event Banner Image (JPEG/PNG/WEBP/GIF, max 5 MB)</label>
-            <input type="file" id="image" name="image" accept="image/*">
+            <label for="image">Event Banner Image <%= mode === 'create' ? '' : '(leave empty to keep current)' %> <% if (mode === 'create') { %><span class="req">*</span><% } %> <span class="text-muted text-sm" style="font-weight:400;">(JPEG/PNG/WEBP/GIF, max 5 MB)</span></label>
+            <input type="file" id="image" name="image" accept="image/*" <%= mode === 'create' ? 'required' : '' %>>
             <% if (mode === 'edit' && event.image) { %>
               <div class="mt-1">
                 <img src="<%= event.image %>" alt="Current banner" style="max-height:140px; border-radius:6px; border:1px solid var(--border);">

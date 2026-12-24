@@ -49,6 +49,36 @@
     </div>
   </div>
 
+  <% const _wingCourses = Array.isArray(_site.courses) ? [..._site.courses].sort((a, b) => (a.order || 0) - (b.order || 0)) : []; %>
+  <% if (_wingCourses.some((c) => c.vision || c.mission)) { %>
+    <section class="mb-3">
+      <div class="section-header">
+        <div>
+          <h2 class="font-serif">Wing-wise Vision &amp; Mission</h2>
+          <p class="section-subtitle">Dedicated goals for High School (HS), Higher Secondary (HSE), and Vocational Higher Secondary (VHSE).</p>
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        <% _wingCourses.forEach((c) => { %>
+          <article class="card course-card">
+            <div class="card-body" style="display:flex; flex-direction:column; height:100%;">
+              <span class="course-code"><%= c.code %></span>
+              <h3 class="mb-1"><%= c.title %></h3>
+              <% if (c.vision) { %>
+                <p class="text-sm mb-2"><strong>Vision:</strong> <span class="text-muted"><%= c.vision %></span></p>
+              <% } %>
+              <% if (c.mission) { %>
+                <p class="text-sm mb-2"><strong>Mission:</strong> <span class="text-muted"><%= c.mission %></span></p>
+              <% } %>
+              <a href="/courses/<%= String(c.code || '').toLowerCase() %>" class="btn btn-outline btn-sm" style="margin-top:auto; align-self:flex-start;">Explore <%= c.code %> &rarr;</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+
   <% if (_principals.length > 0) { %>
     <section class="mb-3">
       <div class="section-header">

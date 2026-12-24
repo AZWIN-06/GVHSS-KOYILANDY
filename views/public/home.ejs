@@ -42,19 +42,20 @@
 
     <div class="grid grid-3">
       <% _courses.forEach((course) => { %>
-        <article class="card course-card">
-          <div class="card-body">
+        <a href="/courses/<%= String(course.code || '').toLowerCase() %>" class="card course-card course-card-link">
+          <div class="card-body" style="display:flex; flex-direction:column; height:100%;">
             <span class="course-code"><%= course.code %></span>
             <h3><%= course.title %></h3>
             <p class="course-classes"><%= course.classes %></p>
             <p class="text-muted text-sm"><%= course.summary %></p>
             <div class="course-branches">
-              <% course.branches.forEach((branch) => { %>
+              <% (course.branches || []).forEach((branch) => { %>
                 <span class="branch-chip"><%= branch %></span>
               <% }) %>
             </div>
+            <span class="course-more-link">Explore <%= course.code %> &rarr;</span>
           </div>
-        </article>
+        </a>
       <% }) %>
     </div>
   </div>
@@ -177,6 +178,35 @@
     <% } %>
   </div>
 </section>
+
+<% const _facilities = Array.isArray(_site.facilities) ? [..._site.facilities].sort((a, b) => (a.order || 0) - (b.order || 0)).slice(0, 6) : []; %>
+<% if (_facilities.length > 0) { %>
+  <section class="section" style="background: var(--surface); border-top: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="font-serif">Campus Facilities</h2>
+          <p class="section-subtitle">Explore our labs, library, smart classrooms, stage, and school grounds.</p>
+        </div>
+        <a href="/facilities" class="btn btn-outline">View All Facilities &rarr;</a>
+      </div>
+
+      <div class="grid grid-3">
+        <% _facilities.forEach((fac) => { %>
+          <a href="/facilities?category=<%= fac.category %>" class="card event-card" style="color:inherit;">
+            <img src="<%= fac.image %>" alt="<%= fac.title %>" class="event-card-img facility-img">
+            <div class="card-body">
+              <h3 class="mb-0" style="font-size:1.02rem;"><%= fac.title %></h3>
+              <% if (fac.description) { %>
+                <p class="text-sm text-muted mb-0" style="margin-top:0.3rem;"><%= fac.description %></p>
+              <% } %>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+<% } %>
 
 <% if (slides && slides.length > 0) { %>
   <section class="section" style="background: var(--surface); border-top: 1px solid var(--border);">

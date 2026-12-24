@@ -1583,3 +1583,36 @@ html, body {
 .password-toggle svg[hidden] {
   display: none;
 }
+
+/* ===== Clickable Course Cards & Facilities ===== */
+.course-card-link {
+  display: block;
+  color: inherit;
+  cursor: pointer;
+}
+
+.course-card-link:hover {
+  color: inherit;
+  border-top-color: var(--gold);
+}
+
+.course-more-link {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.course-card-link:hover .course-more-link {
+  color: #926700;
+}
+
+.facility-img {
+  height: 205px;
+  transition: transform 0.25s ease;
+}
+
+.event-card:hover .facility-img {
+  transform: scale(1.03);
+}

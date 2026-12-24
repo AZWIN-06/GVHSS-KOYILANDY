@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div class="container page-header-inner">
+    <div>
+      <span class="course-code"><%= course.code %></span>
+      <h1 class="font-serif mt-1"><%= course.title %></h1>
+      <% if (course.classes) { %><p><%= course.classes %></p><% } %>
+    </div>
+    <div class="btn-group">
+      <% allCourses.forEach((c) => { %>
+        <a href="/courses/<%= c.code.toLowerCase() %>" class="btn btn-sm <%= c.code === course.code ? 'btn-primary' : 'btn-outline' %>"><%= c.code %></a>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card mb-3">
+    <div class="card-body">
+      <h2 class="font-serif">Overview</h2>
+      <p class="text-muted" style="white-space: pre-line;"><%= course.details || course.summary %></p>
+      <% if (course.branches && course.branches.length > 0) { %>
+        <h4 class="mt-2 mb-1">Streams / Mediums / Branches</h4>
+        <div class="course-branches" style="margin-top:0.4rem;">
+          <% course.branches.forEach((branch) => { %>
+            <span class="branch-chip"><%= branch %></span>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (course.mission || course.vision) { %>
+    <div class="grid grid-2 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <span class="course-code">Mission &bull; <%= course.code %></span>
+          <h2 class="font-serif mt-1"><%= course.title %> Mission</h2>
+          <p class="text-muted mb-0" style="white-space: pre-line;"><%= course.mission || 'Mission statement can be updated under Admin → Site Settings → Courses.' %></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <span class="course-code" style="background: var(--success-bg); color: var(--success-text);">Vision &bull; <%= course.code %></span>
+          <h2 class="font-serif mt-1"><%= course.title %> Vision</h2>
+          <p class="text-muted mb-0" style="white-space: pre-line;"><%= course.vision || 'Vision statement can be updated under Admin → Site Settings → Courses.' %></p>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h3>Key Highlights</h3>
+        <span class="badge badge-info"><%= course.code %></span>
+      </div>
+      <div class="card-body">
+        <% if (course.highlights && course.highlights.length > 0) { %>
+          <ul class="highlight-list">
+            <% course.highlights.forEach((h) => { %>
+              <li class="highlight-item" style="padding-bottom:0.65rem; align-items:center;">
+                <span style="color:var(--gold); font-weight:800;">&#10003;</span>
+                <span><strong><%= h %></strong></span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="text-muted text-sm mb-0">Explore labs, library, clubs, and student activities tailored for <%= course.title %>.</p>
+        <% } %>
+        <div class="btn-group mt-3">
+          <a href="/facilities" class="btn btn-outline btn-sm">Explore Campus Facilities &rarr;</a>
+          <a href="/clubs" class="btn btn-outline btn-sm">Clubs &amp; Units</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Wing Leadership</h3>
+      </div>
+      <div class="card-body">
+        <% if (wingPrincipal) { %>
+          <div class="profile-header">
+            <img src="<%= wingPrincipal.photo || '/images/principal-hse.svg' %>" alt="<%= wingPrincipal.name %>" class="avatar">
+            <div>
+              <h3 class="mb-0"><%= wingPrincipal.name %></h3>
+              <p class="principal-role mb-1"><%= wingPrincipal.designation %></p>
+              <% if (wingPrincipal.qualification) { %>
+                <p class="text-sm text-muted mb-0"><%= wingPrincipal.qualification %></p>
+              <% } %>
+            </div>
+          </div>
+          <% if (wingPrincipal.message) { %>
+            <p class="text-sm text-muted mt-2 mb-2"><%= wingPrincipal.message %></p>
+          <% } %>
+          <div class="principal-contact text-sm">
+            <% if (wingPrincipal.phone) { %><div>&#128222; <%= wingPrincipal.phone %></div><% } %>
+            <% if (wingPrincipal.email) { %><div>&#9993; <a href="mailto:<%= wingPrincipal.email %>"><%= wingPrincipal.email %></a></div><% } %>
+          </div>
+        <% } else { %>
+          <p class="text-muted text-sm mb-0">Principal details for <strong><%= course.code %></strong> can be added under Admin → Site Settings → Principals.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

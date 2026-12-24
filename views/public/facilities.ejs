@@ -1,0 +1,54 @@
+<%
+  const labels = {
+    all: 'All Facilities',
+    labs: 'Labs',
+    library: 'Library',
+    classrooms: 'Classrooms',
+    stage: 'Stage & Auditorium',
+    sports: 'Sports & Ground',
+    campus: 'Campus',
+    other: 'Other',
+  };
+%>
+<div class="page-header">
+  <div class="container">
+    <h1 class="font-serif">Campus Facilities</h1>
+    <p>Explore our laboratories, library, smart classrooms, stage, playground, and campus spaces at GVHSS Koyilandy.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="btn-group mb-3">
+    <% Object.entries(labels).forEach(([key, label]) => { %>
+      <a href="/facilities<%= key === 'all' ? '' : '?category=' + key %>" class="btn btn-sm <%= activeCategory === key ? 'btn-primary' : 'btn-outline' %>">
+        <%= label %><%= key === 'all' ? ` (${totalCount})` : '' %>
+      </a>
+    <% }) %>
+  </div>
+
+  <% if (facilities && facilities.length > 0) { %>
+    <div class="grid grid-3">
+      <% facilities.forEach((item) => { %>
+        <article class="card event-card">
+          <a href="<%= item.image %>" target="_blank" rel="noopener" title="View full image">
+            <img src="<%= item.image %>" alt="<%= item.title %>" class="event-card-img facility-img">
+          </a>
+          <div class="card-body">
+            <span class="badge badge-info" style="margin-bottom:0.45rem;"><%= labels[item.category] || 'Facility' %></span>
+            <h3 class="mb-1"><%= item.title %></h3>
+            <% if (item.description) { %>
+              <p class="text-sm text-muted mb-0"><%= item.description %></p>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="card">
+      <div class="empty-state">
+        <h3>No photos in this category yet</h3>
+        <p class="mb-0">Admins can upload lab, library, classroom, stage, and campus photos under Admin → Site Settings → Facilities.</p>
+      </div>
+    </div>
+  <% } %>
+</div>

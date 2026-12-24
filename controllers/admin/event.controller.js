@@ -27,13 +27,17 @@ async function createEvent(req, res, next) {
   const uploadedImage = req.file ? (req.file.publicUrl || `/uploads/events/${req.file.filename}`) : null;
   try {
     const errors = validationResult(req);
-    if (!errors.isEmpty()) {
+    const errorList = errors.array();
+    if (!uploadedImage) {
+      errorList.push({ msg: 'Please upload an event banner image (JPEG, PNG, WEBP, or GIF).' });
+    }
+    if (errorList.length > 0) {
       if (uploadedImage) safeUnlinkPublicFile(uploadedImage);
       return res.status(400).render('admin/events/form', {
         title: 'Create Event',
         mode: 'create',
         event: { ...req.body, isPublished: req.body.isPublished === 'on' },
-        errors: errors.array(),
+        errors: errorList,
       });
     }
 
