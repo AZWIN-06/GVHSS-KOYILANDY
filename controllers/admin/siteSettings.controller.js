@@ -438,6 +438,7 @@ async function createClub(req, res, next) {
 
     doc.clubs.push({
       code,
+      unitNumber: String(req.body.unitNumber || '').trim(),
       category,
       name,
       coordinator: String(req.body.coordinator || '').trim(),
@@ -470,6 +471,7 @@ async function updateClub(req, res, next) {
 
     const oldImage = item.image;
     item.code = String(req.body.code || item.code).trim().toUpperCase();
+    item.unitNumber = String(req.body.unitNumber || '').trim();
     item.category = req.body.category === 'unit' ? 'unit' : 'club';
     item.name = String(req.body.name || item.name).trim();
     item.coordinator = String(req.body.coordinator || '').trim();

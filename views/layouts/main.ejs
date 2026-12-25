@@ -4,20 +4,21 @@
   <%- include('../partials/header') %>
 </head>
 <body>
-  <% if (currentUser && currentUser.role === 'admin') { %>
+  <% const _cu = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null; %>
+  <% if (_cu && _cu.role === 'admin') { %>
     <%- include('../partials/navbar-admin') %>
-  <% } else if (currentUser && currentUser.role === 'faculty') { %>
+  <% } else if (_cu && _cu.role === 'faculty') { %>
     <%- include('../partials/navbar-faculty') %>
-  <% } else if (currentUser && currentUser.role === 'student') { %>
+  <% } else if (_cu && _cu.role === 'student') { %>
     <%- include('../partials/navbar-student') %>
   <% } else { %>
     <%- include('../partials/navbar-public') %>
   <% } %>
 
   <main class="page-main">
-    <% if (currentPath && currentPath !== '/') { %>
+    <% if (typeof currentPath !== 'undefined' && currentPath && currentPath !== '/') { %>
       <div class="container back-bar">
-        <button type="button" class="btn-back" data-go-back data-home-path="<%= currentUser ? dashboardPath : '/' %>">
+        <button type="button" class="btn-back" data-go-back data-home-path="<%= _cu && typeof dashboardPath !== 'undefined' ? dashboardPath : '/' %>">
           <span aria-hidden="true">&larr;</span> Back
         </button>
       </div>
@@ -29,6 +30,6 @@
   </main>
 
   <%- include('../partials/footer') %>
-  <script src="/js/main.js?v=13"></script>
+  <script src="/js/main.js?v=14"></script>
 </body>
 </html>

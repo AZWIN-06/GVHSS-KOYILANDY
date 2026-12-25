@@ -8,7 +8,7 @@
         <pre style="text-align: left; background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; margin-top: 1.25rem;"><%= stack %></pre>
       <% } %>
       <div class="btn-group mt-3" style="justify-content: center;">
-        <a href="<%= currentUser ? dashboardPath : '/' %>" class="btn btn-primary">Return Home</a>
+        <a href="<%= (typeof currentUser !== 'undefined' && currentUser && typeof dashboardPath !== 'undefined') ? dashboardPath : '/' %>" class="btn btn-primary">Return Home</a>
       </div>
     </div>
   </div>

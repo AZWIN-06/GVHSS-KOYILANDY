@@ -11,14 +11,23 @@
   const _base = (typeof baseUrl !== 'undefined' && baseUrl) ? baseUrl : '';
   const _rawHeroImg = (_seoSite.hero && _seoSite.hero.image) ? _seoSite.hero.image : '/images/school-campus.jpg';
   const _ogImage = /^https?:\/\//i.test(_rawHeroImg) ? _rawHeroImg : `${_base}${_rawHeroImg}`;
+  const _siteLogo = _base ? `${_base}/favicon-512x512.png` : '/favicon-512x512.png';
   const _office = _seoSite.office || {};
 %>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><%= _pageTitle %></title>
 <meta name="description" content="<%= _metaDescription %>">
-<meta name="keywords" content="GVHSS Koyilandy, Government Vocational Higher Secondary School Koyilandy, Koyilandy school, VHSE Koyilandy, High School Koyilandy, HSE Koyilandy, HSS Koyilandy, Kozhikode government school, Kerala school, NSS, NCC, SPC">
+<meta name="keywords" content="GVHSS Koyilandy, Government Vocational Higher Secondary School Koyilandy, Koyilandy school, Koyilandy govt school, VHSE Koyilandy, HSS Koyilandy, HSE Koyilandy, High School Koyilandy, Plus One Koyilandy, Plus Two Koyilandy, school code 16046, HSS code 10093, VHSE code 911012, Kozhikode government school, Kerala general education, Quilandy school, NSS Koyilandy, NCC Koyilandy, SPC Koyilandy">
 <meta name="robots" content="<%= (typeof isPrivatePage !== 'undefined' && isPrivatePage) ? 'noindex, nofollow' : 'index, follow' %>">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/favicon-144x144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0f2942">
 <% if (_canonical) { %>
   <link rel="canonical" href="<%= _canonical %>">
 <% } %>
@@ -35,6 +44,9 @@
 <% } %>
 <% if (_ogImage) { %>
   <meta property="og:image" content="<%= _ogImage %>">
+  <meta property="og:image:alt" content="<%= _schoolTitle %> — Official Campus Image">
+  <meta property="og:image:width" content="1344">
+  <meta property="og:image:height" content="756">
 <% } %>
 
 <meta name="twitter:card" content="summary_large_image">
@@ -42,6 +54,7 @@
 <meta name="twitter:description" content="<%= _metaDescription %>">
 <% if (_ogImage) { %>
   <meta name="twitter:image" content="<%= _ogImage %>">
+  <meta name="twitter:image:alt" content="<%= _schoolTitle %> — Official Campus Image">
 <% } %>
 
 <% if (typeof currentPath !== 'undefined' && (currentPath === '/' || currentPath === '/about')) { %>
@@ -50,10 +63,17 @@
       '@context': 'https://schema.org',
       '@type': 'School',
       name: 'Government Vocational Higher Secondary School, Koyilandy',
-      alternateName: ['GVHSS Koyilandy', 'Koyilandy VHSE', 'GVHSS'],
+      alternateName: ['GVHSS Koyilandy', 'Koyilandy VHSE', 'Koyilandy HSS', 'Koyilandy High School', 'GVHSS Quilandy', 'GVHSS'],
+      foundingDate: (_seoSite.codes && _seoSite.codes.establishedYear) || '1924',
       url: _base || undefined,
-      image: _ogImage || undefined,
+      logo: _siteLogo,
+      image: _ogImage || _siteLogo,
       description: _metaDescription,
+      identifier: [
+        { '@type': 'PropertyValue', name: 'School Code (HS)', value: (_seoSite.codes && _seoSite.codes.schoolCode) || '16046' },
+        { '@type': 'PropertyValue', name: 'HSS Code', value: (_seoSite.codes && _seoSite.codes.hssCode) || '10093' },
+        { '@type': 'PropertyValue', name: 'VHSE Code', value: (_seoSite.codes && _seoSite.codes.vhseCode) || '911012' },
+      ],
       address: {
         '@type': 'PostalAddress',
         streetAddress: _office.address || 'Koyilandy',
@@ -64,6 +84,7 @@
       },
       email: _office.email || undefined,
       telephone: _office.phone && !/update/i.test(_office.phone) ? _office.phone : undefined,
+      knowsAbout: ['High School (HS)', 'Higher Secondary (HSE / HSS)', 'Vocational Higher Secondary (VHSE)', 'NSS', 'NCC', 'SPC'],
     }) %>
   </script>
 <% } %>
@@ -71,4 +92,4 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=13">
+<link rel="stylesheet" href="/css/style.css?v=15">

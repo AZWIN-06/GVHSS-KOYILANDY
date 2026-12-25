@@ -1,7 +1,7 @@
 <div class="page-header">
   <div class="container">
     <h1 class="font-serif">Clubs, NCC, SPC &amp; NSS</h1>
-    <p>Co-curricular units and student clubs shaping leadership, service, and creativity at GVHSS Koyilandy.</p>
+    <p>Co-curricular units and student clubs shaping leadership, service, and creativity at GVHSS Koyilandy. Click any club or unit to view full details and coordinator info.</p>
   </div>
 </div>
 
@@ -17,36 +17,29 @@
     <% if (units && units.length > 0) { %>
       <div class="grid grid-3">
         <% units.forEach((item) => { %>
-          <article class="card event-card">
+          <% const _shortDesc = item.description || ''; %>
+          <a href="/clubs/<%= item._id %>" class="card event-card club-card-link" style="color:inherit;">
             <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img">
             <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
-              <div style="margin-bottom:0.4rem;">
+              <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.45rem;">
                 <span class="badge badge-info"><%= item.code %></span>
+                <% if (item.unitNumber) { %>
+                  <span class="unit-no-pill"><%= item.unitNumber %></span>
+                <% } %>
               </div>
-              <h3 class="mb-0"><%= item.name %></h3>
-              <% if (item.coordinator) { %>
-                <p class="text-sm" style="color:var(--navy-light); font-weight:600; margin:0.25rem 0 0.5rem;">
-                  In-charge: <%= item.coordinator %>
-                </p>
+              <h3 class="mb-0" style="font-size:1.05rem;"><%= item.name %></h3>
+              <% if (_shortDesc) { %>
+                <p class="text-sm text-muted" style="margin:0.45rem 0 0;"><%= _shortDesc.length > 95 ? _shortDesc.slice(0, 95) + '…' : _shortDesc %></p>
               <% } %>
-              <% if (item.description) { %>
-                <p class="text-sm text-muted"><%= item.description %></p>
-              <% } %>
-              <% if (item.activities && item.activities.length > 0) { %>
-                <div class="course-branches" style="margin-top:auto;">
-                  <% item.activities.forEach((act) => { %>
-                    <span class="branch-chip"><%= act %></span>
-                  <% }) %>
-                </div>
-              <% } %>
+              <span class="course-more-link" style="padding-top:0.65rem;">View Details &rarr;</span>
             </div>
-          </article>
+          </a>
         <% }) %>
       </div>
     <% } else { %>
       <div class="card">
         <div class="empty-state">
-          <p class="mb-0">No service units added yet. Admins can add NSS, NCC, SPC, and more under Site Settings → Clubs &amp; Units.</p>
+          <p class="mb-0">No service units added yet. Admins can add NSS, NCC, SPC, and more under Site Settings &rarr; Clubs &amp; Units.</p>
         </div>
       </div>
     <% } %>
@@ -63,30 +56,23 @@
     <% if (clubs && clubs.length > 0) { %>
       <div class="grid grid-3">
         <% clubs.forEach((item) => { %>
-          <article class="card event-card">
+          <% const _shortDesc = item.description || ''; %>
+          <a href="/clubs/<%= item._id %>" class="card event-card club-card-link" style="color:inherit;">
             <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img">
             <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
-              <div style="margin-bottom:0.4rem;">
+              <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.45rem;">
                 <span class="course-code" style="margin-bottom:0;"><%= item.code %></span>
+                <% if (item.unitNumber) { %>
+                  <span class="unit-no-pill"><%= item.unitNumber %></span>
+                <% } %>
               </div>
-              <h3 class="mb-0"><%= item.name %></h3>
-              <% if (item.coordinator) { %>
-                <p class="text-sm" style="color:var(--navy-light); font-weight:600; margin:0.25rem 0 0.5rem;">
-                  Coordinator: <%= item.coordinator %>
-                </p>
+              <h3 class="mb-0" style="font-size:1.05rem;"><%= item.name %></h3>
+              <% if (_shortDesc) { %>
+                <p class="text-sm text-muted" style="margin:0.45rem 0 0;"><%= _shortDesc.length > 95 ? _shortDesc.slice(0, 95) + '…' : _shortDesc %></p>
               <% } %>
-              <% if (item.description) { %>
-                <p class="text-sm text-muted"><%= item.description %></p>
-              <% } %>
-              <% if (item.activities && item.activities.length > 0) { %>
-                <div class="course-branches" style="margin-top:auto;">
-                  <% item.activities.forEach((act) => { %>
-                    <span class="branch-chip"><%= act %></span>
-                  <% }) %>
-                </div>
-              <% } %>
+              <span class="course-more-link" style="padding-top:0.65rem;">View Details &rarr;</span>
             </div>
-          </article>
+          </a>
         <% }) %>
       </div>
     <% } else { %>

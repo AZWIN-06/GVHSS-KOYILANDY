@@ -7,6 +7,7 @@ function buildDefaultClubs() {
   return [
     {
       code: 'NSS',
+      unitNumber: '',
       category: 'unit',
       name: 'National Service Scheme (NSS)',
       coordinator: 'Update Programme Officer Name',
@@ -17,6 +18,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'NCC',
+      unitNumber: '',
       category: 'unit',
       name: 'National Cadet Corps (NCC)',
       coordinator: 'Update ANO Name',
@@ -27,6 +29,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'SPC',
+      unitNumber: '',
       category: 'unit',
       name: 'Student Police Cadet (SPC)',
       coordinator: 'Update CPO Name',
@@ -37,6 +40,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'JRC',
+      unitNumber: '',
       category: 'unit',
       name: 'Junior Red Cross (JRC)',
       coordinator: 'Update Counsellor Name',
@@ -47,6 +51,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'SCOUTS',
+      unitNumber: '',
       category: 'unit',
       name: 'Scouts & Guides',
       coordinator: 'Update Scout Master / Guide Captain',
@@ -57,6 +62,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'SCI',
+      unitNumber: '',
       category: 'club',
       name: 'Science Club',
       coordinator: 'Update Coordinator Name',
@@ -67,6 +73,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'IT',
+      unitNumber: '',
       category: 'club',
       name: 'Little KITEs / IT Club',
       coordinator: 'Update Coordinator Name',
@@ -77,6 +84,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'LIT',
+      unitNumber: '',
       category: 'club',
       name: 'Literary & Debate Club',
       coordinator: 'Update Coordinator Name',
@@ -87,6 +95,7 @@ function buildDefaultClubs() {
     },
     {
       code: 'ECO',
+      unitNumber: '',
       category: 'club',
       name: 'Nature & Eco Club',
       coordinator: 'Update Coordinator Name',
@@ -126,66 +135,72 @@ function buildDefaultOfficials() {
       category: 'education',
       designation: 'Additional Chief Secretary',
       name: 'Mohammed Hanish APM IAS',
-      organization: 'General Education Department',
+      organization: 'General Education Department & Minority Welfare Department, Thiruvananthapuram',
       phone: '',
       email: '',
       message: '',
-      photo: '/images/official-placeholder.svg',
+      photo: '/images/official-hanish.jpg',
+      showPhoto: true,
       order: 3,
     },
     {
       category: 'education',
       designation: 'Director of General Education',
-      name: 'Umesh NSK IAS',
-      organization: 'Directorate of General Education (DGE)',
+      name: 'Shri. Snehil Kumar Singh IAS',
+      organization: 'Directorate of General Education (DGE), Thiruvananthapuram',
       phone: '',
       email: '',
       message: '',
-      photo: '/images/official-placeholder.svg',
+      photo: '/images/official-dge.jpg',
+      showPhoto: true,
       order: 4,
     },
     {
       category: 'education',
       designation: 'State Project Director',
       name: 'Dr. K. Mohanakumar',
-      organization: 'Samagra Shiksha Kerala (SSK)',
+      organization: 'Samagra Shiksha Kerala (SSK), Thiruvananthapuram',
       phone: '',
       email: '',
       message: '',
-      photo: '/images/official-placeholder.svg',
+      photo: '/images/official-mohanakumar.jpg',
+      showPhoto: true,
       order: 5,
     },
     {
       category: 'education',
       designation: 'Chief Executive Officer',
       name: 'K. Anvar Sadath',
-      organization: 'KITE (Kerala Infrastructure and Technology for Education)',
-      phone: '',
+      organization: 'KITE (Kerala Infrastructure and Technology for Education), Poojappura, Thiruvananthapuram',
+      phone: '+91 471 2529800',
       email: '',
       message: '',
-      photo: '/images/official-placeholder.svg',
+      photo: '/images/official-anvar-sadath.jpg',
+      showPhoto: true,
       order: 6,
     },
     {
       category: 'education',
       designation: 'Deputy Director of Education (DDE)',
-      name: 'Update DDE Name',
+      name: 'DDE Kozhikode Office',
       organization: 'District Level — Kozhikode',
-      phone: '',
-      email: '',
+      phone: '0495-2722276',
+      email: 'ddekoz.dge@kerala.gov.in',
       message: '',
       photo: '/images/official-placeholder.svg',
+      showPhoto: true,
       order: 7,
     },
     {
       category: 'education',
-      designation: 'AEO / DEO',
-      name: 'Update AEO / DEO Name',
-      organization: 'Educational Sub-District / District',
-      phone: '',
-      email: '',
+      designation: 'Assistant Educational Officer (AEO)',
+      name: 'Manju M K',
+      organization: 'AEO Office, Koyilandy',
+      phone: '0496-2620448',
+      email: 'aeokld.dge@kerala.gov.in',
       message: '',
       photo: '/images/official-placeholder.svg',
+      showPhoto: true,
       order: 8,
     },
     {
@@ -538,6 +553,7 @@ function buildDefaultSettingsData() {
     defaultsSeededV11: true,
     defaultsSeededV12: true,
     defaultsSeededV13: true,
+    defaultsSeededV14: true,
     office: {
       name: schoolInfo.office.name,
       address: schoolInfo.office.address,
@@ -720,6 +736,60 @@ async function getOrCreateSiteSettingsDoc() {
         }
       }
       doc.defaultsSeededV13 = true;
+      changed = true;
+    }
+    if (!doc.defaultsSeededV14) {
+      // Strictly update ONLY Department Officials (category === 'education') with verified
+      // official images and contact details from Kerala General Education / SSK / KITE portals.
+      // Never modify state, PTA, SSG, or other school members already configured by the admin.
+      if (Array.isArray(doc.officials)) {
+        const isPlaceholderPhoto = (p) => !p || p === '/images/official-placeholder.svg';
+        const isPlaceholderText = (t) => !t || /^update\b/i.test(String(t).trim());
+        doc.officials.forEach((o) => {
+          if (o.category !== 'education') return;
+          const desig = String(o.designation || '');
+          const name = String(o.name || '');
+
+          if (/additional chief secretary/i.test(desig) || /hanish/i.test(name)) {
+            if (isPlaceholderPhoto(o.photo)) o.photo = '/images/official-hanish.jpg';
+            if (!o.organization || o.organization === 'General Education Department') {
+              o.organization = 'General Education Department & Minority Welfare Department, Thiruvananthapuram';
+            }
+          } else if (/director of general education/i.test(desig) || /umesh nsk/i.test(name)) {
+            if (isPlaceholderPhoto(o.photo)) o.photo = '/images/official-dge.jpg';
+            if (isPlaceholderText(name) || /umesh nsk/i.test(name)) {
+              o.name = 'Shri. Snehil Kumar Singh IAS';
+            }
+            if (!o.organization || o.organization === 'Directorate of General Education (DGE)') {
+              o.organization = 'Directorate of General Education (DGE), Thiruvananthapuram';
+            }
+          } else if (/state project director/i.test(desig) || /mohanakumar/i.test(name)) {
+            if (isPlaceholderPhoto(o.photo)) o.photo = '/images/official-mohanakumar.jpg';
+            if (!o.organization || o.organization === 'Samagra Shiksha Kerala (SSK)') {
+              o.organization = 'Samagra Shiksha Kerala (SSK), Thiruvananthapuram';
+            }
+          } else if (/chief executive officer/i.test(desig) || /anvar sadath/i.test(name)) {
+            if (isPlaceholderPhoto(o.photo)) o.photo = '/images/official-anvar-sadath.jpg';
+            if (!o.organization || /KITE \(Kerala Infrastructure/i.test(o.organization)) {
+              o.organization = 'KITE (Kerala Infrastructure and Technology for Education), Poojappura, Thiruvananthapuram';
+            }
+            if (!o.phone) o.phone = '+91 471 2529800';
+          } else if (/deputy director of education|\bdde\b/i.test(desig)) {
+            if (isPlaceholderText(name)) o.name = 'DDE Kozhikode Office';
+            if (!o.phone) o.phone = '0495-2722276';
+            if (!o.email) o.email = 'ddekoz.dge@kerala.gov.in';
+          } else if (/\baeo\b/i.test(desig)) {
+            if (isPlaceholderText(name)) {
+              o.designation = 'Assistant Educational Officer (AEO)';
+              o.name = 'Manju M K';
+              o.organization = 'AEO Office, Koyilandy';
+            }
+            if (!o.phone) o.phone = '0496-2620448';
+            if (!o.email) o.email = 'aeokld.dge@kerala.gov.in';
+          }
+        });
+      }
+      doc.defaultsSeededV14 = true;
       changed = true;
     }
     if (changed) {

@@ -52,10 +52,11 @@ const principalItemSchema = new mongoose.Schema({
 
 const clubItemSchema = new mongoose.Schema({
   code: { type: String, required: true, trim: true, maxlength: 20 },
+  unitNumber: { type: String, trim: true, default: '', maxlength: 60 },
   category: { type: String, enum: ['unit', 'club'], default: 'club' },
   name: { type: String, required: true, trim: true, maxlength: 140 },
   coordinator: { type: String, trim: true, default: '', maxlength: 120 },
-  description: { type: String, trim: true, default: '', maxlength: 600 },
+  description: { type: String, trim: true, default: '', maxlength: 1200 },
   activities: { type: [String], default: [] },
   image: { type: String, default: '' },
   order: { type: Number, default: 0 },
@@ -196,6 +197,10 @@ const siteSettingsSchema = new mongoose.Schema(
       default: false,
     },
     defaultsSeededV13: {
+      type: Boolean,
+      default: false,
+    },
+    defaultsSeededV14: {
       type: Boolean,
       default: false,
     },

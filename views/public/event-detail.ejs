@@ -1,8 +1,30 @@
+<%
+  const _evParts = helpers.getDatePartsIST(event.dateTime);
+%>
 <div class="page-header">
   <div class="container page-header-inner">
-    <div>
-      <h1 class="font-serif"><%= event.title %></h1>
-      <p>&#128197; <%= helpers.formatDateTime(event.dateTime) %> &nbsp;&bull;&nbsp; &#128205; <%= event.venue %></p>
+    <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+      <% if (_evParts) { %>
+        <div class="event-cal-badge" aria-label="Event date: <%= _evParts.day %> <%= _evParts.month %> <%= _evParts.year %>">
+          <span class="event-cal-month"><%= _evParts.month %></span>
+          <span class="event-cal-day"><%= _evParts.day %></span>
+          <span class="event-cal-year"><%= _evParts.year %></span>
+        </div>
+      <% } %>
+      <div>
+        <h1 class="font-serif" style="margin-bottom:0.3rem;"><%= event.title %></h1>
+        <p class="event-meta-inline">
+          <span class="inline-icon-text">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <%= helpers.formatDateTime(event.dateTime) %>
+          </span>
+          <span aria-hidden="true">&nbsp;&bull;&nbsp;</span>
+          <span class="inline-icon-text">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <%= event.venue %>
+          </span>
+        </p>
+      </div>
     </div>
     <a href="/events" class="btn btn-outline btn-sm">&larr; All Events</a>
   </div>
@@ -19,7 +41,7 @@
       <div class="detail-grid mb-3">
         <div class="detail-item">
           <dt>Date &amp; Time</dt>
-          <dd><%= helpers.formatDateTime(event.dateTime) %></dd>
+          <dd><%= _evParts ? `${_evParts.weekday}, ` : '' %><%= helpers.formatDateTime(event.dateTime) %></dd>
         </div>
         <div class="detail-item">
           <dt>Venue</dt>

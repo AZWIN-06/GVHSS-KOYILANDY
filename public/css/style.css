@@ -2144,3 +2144,119 @@ html, body {
     min-height: 44px;
   }
 }
+
+/* ===== Government of Kerala Official Emblem Crest ===== */
+.brand-crest.brand-crest-emblem {
+  width: 56px;
+  height: 40px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 2px solid var(--gold);
+  padding: 2px 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-crest.brand-crest-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.auth-card-head .brand-crest.brand-crest-emblem {
+  width: 72px;
+  height: 52px;
+  border-radius: 10px;
+  padding: 3px 5px;
+  margin: 0 auto 0.75rem;
+}
+
+/* ===== Dynamic Event Calendar Badge & Neutral Inline Icons ===== */
+.event-cal-badge {
+  width: 66px;
+  min-width: 66px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  line-height: 1.08;
+  flex-shrink: 0;
+}
+
+.event-cal-month {
+  display: block;
+  background: var(--navy);
+  color: var(--gold-light);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.25rem;
+}
+
+.event-cal-day {
+  display: block;
+  color: var(--navy);
+  font-size: 1.55rem;
+  font-weight: 800;
+  padding: 0.25rem 0.2rem 0.08rem;
+}
+
+.event-cal-year {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding-bottom: 0.26rem;
+}
+
+.event-meta-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.inline-icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ui-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+/* ===== Club Unit Number Pill & Clickable Card ===== */
+.unit-no-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.club-card-link {
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.club-card-link:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--gold);
+}

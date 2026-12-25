@@ -1,11 +1,14 @@
 const path = require('path');
 const fs = require('fs');
 
+const SCHOOL_TIMEZONE = 'Asia/Kolkata';
+
 function formatDate(date, options = {}) {
   if (!date) return '—';
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('en-IN', {
+    timeZone: SCHOOL_TIMEZONE,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -18,6 +21,7 @@ function formatDateTime(date) {
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleString('en-IN', {
+    timeZone: SCHOOL_TIMEZONE,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -25,6 +29,33 @@ function formatDateTime(date) {
     minute: '2-digit',
     hour12: true,
   });
+}
+
+function getDatePartsIST(date) {
+  if (!date) return null;
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-IN', {
+    timeZone: SCHOOL_TIMEZONE,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).formatToParts(d);
+  const map = {};
+  parts.forEach((p) => {
+    map[p.type] = p.value;
+  });
+  return {
+    day: map.day || '--',
+    month: (map.month || '---').toUpperCase(),
+    year: map.year || '',
+    weekday: map.weekday || '',
+    time: map.hour && map.minute ? `${map.hour}:${map.minute} ${(map.dayPeriod || '').toUpperCase()}`.trim() : '',
+  };
 }
 
 function toInputDate(date) {
@@ -117,6 +148,7 @@ function getDashboardPathByRole(role) {
 module.exports = {
   formatDate,
   formatDateTime,
+  getDatePartsIST,
   toInputDate,
   toInputDateTime,
   normalizeDateUTC,

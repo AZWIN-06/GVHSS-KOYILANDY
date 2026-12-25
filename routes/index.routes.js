@@ -77,6 +77,18 @@ router.get('/sitemap.xml', async (req, res, next) => {
       }
     }
 
+    const allClubs = Array.isArray(siteSettings.clubs) ? siteSettings.clubs : [];
+    for (const cl of allClubs) {
+      if (cl && cl._id) {
+        urls.push({
+          loc: `${baseUrl}/clubs/${cl._id}`,
+          changefreq: 'monthly',
+          priority: '0.6',
+          lastmod: today,
+        });
+      }
+    }
+
     for (const ev of events) {
       const mod = ev.updatedAt || ev.dateTime;
       urls.push({
@@ -114,6 +126,7 @@ router.get('/', async (req, res, next) => {
 
     res.render('public/home', {
       title: `Welcome to ${siteSettings.schoolName || 'GVHSS Koyilandy'}`,
+      metaDescription: 'Official website of GVHSS Koyilandy (Est. 1924), Kozhikode, Kerala. High School (16046), Higher Secondary HSS (10093), VHSE (911012), campus facilities, library, NSS, NCC, SPC, events, and portal.',
       slides,
       achievements,
       events,
@@ -128,7 +141,8 @@ router.get('/about', async (req, res, next) => {
   try {
     const siteSettings = await getSiteSettings();
     res.render('public/about', {
-      title: 'About Us',
+      title: 'About Us — Mission, Vision & Principals',
+      metaDescription: 'About Government Vocational Higher Secondary School (GVHSS) Koyilandy, established 1924. Read our mission, vision, HS/HSE/VHSE wing goals, principals, and office contact details.',
       siteSettings,
     });
   } catch (err) {
@@ -136,9 +150,29 @@ router.get('/about', async (req, res, next) => {
   }
 });
 
-router.get('/contact', (req, res) => {
-  res.redirect('/about#contact');
-});
+// Common URL aliases (301 permanent redirects to prevent 404 errors from search engines & bookmarks)
+router.get('/contact', (req, res) => res.redirect(301, '/about#contact'));
+router.get('/home', (req, res) => res.redirect(301, '/'));
+router.get('/school', (req, res) => res.redirect(301, '/'));
+router.get('/index.html', (req, res) => res.redirect(301, '/'));
+router.get('/courses', (req, res) => res.redirect(301, '/about'));
+router.get('/courses/hss', (req, res) => res.redirect(301, '/courses/hse'));
+router.get('/principals', (req, res) => res.redirect(301, '/about'));
+router.get('/principal', (req, res) => res.redirect(301, '/about'));
+router.get('/gallery', (req, res) => res.redirect(301, '/facilities'));
+router.get('/campus', (req, res) => res.redirect(301, '/facilities'));
+router.get('/labs', (req, res) => res.redirect(301, '/facilities?category=labs'));
+router.get('/library', (req, res) => res.redirect(301, '/facilities?category=library'));
+router.get('/stage', (req, res) => res.redirect(301, '/facilities?category=stage'));
+router.get('/auditorium', (req, res) => res.redirect(301, '/facilities?category=stage'));
+router.get('/pta', (req, res) => res.redirect(301, '/officials#pta'));
+router.get('/ssg', (req, res) => res.redirect(301, '/officials#ssg'));
+router.get('/smc', (req, res) => res.redirect(301, '/officials#other'));
+router.get('/leadership', (req, res) => res.redirect(301, '/officials'));
+router.get('/nss', (req, res) => res.redirect(301, '/clubs'));
+router.get('/ncc', (req, res) => res.redirect(301, '/clubs'));
+router.get('/spc', (req, res) => res.redirect(301, '/clubs'));
+router.get('/jrc', (req, res) => res.redirect(301, '/clubs'));
 
 router.get('/clubs', async (req, res, next) => {
   try {
@@ -148,12 +182,42 @@ router.get('/clubs', async (req, res, next) => {
       : [];
     res.render('public/clubs', {
       title: 'Clubs, NCC, SPC & NSS',
+      metaDescription: 'Student clubs and service units at GVHSS Koyilandy including NSS, NCC, SPC, Junior Red Cross (JRC), Scouts & Guides, Science Club, Little KITEs IT Club, Literary Club, and Eco Club.',
       siteSettings,
       units: allClubs.filter((c) => c.category === 'unit'),
       clubs: allClubs.filter((c) => c.category !== 'unit'),
     });
   } catch (err) {
     next(err);
+  }
+});
+
+router.get('/clubs/:id', async (req, res, next) => {
+  try {
+    const siteSettings = await getSiteSettings();
+    const allClubs = Array.isArray(siteSettings.clubs)
+      ? [...siteSettings.clubs].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+    const club = allClubs.find((c) => String(c._id) === String(req.params.id));
+    if (!club) {
+      return res.status(404).render('errors/404', {
+        title: 'Club or Unit Not Found',
+        message: 'The requested club or service unit could not be found.',
+        isPrivatePage: true,
+      });
+    }
+    const otherClubs = allClubs
+      .filter((c) => String(c._id) !== String(club._id))
+      .slice(0, 3);
+    return res.render('public/club-detail', {
+      title: `${club.name}${club.unitNumber ? ` (${club.unitNumber})` : ''}`,
+      metaDescription: club.description || `${club.name} at GVHSS Koyilandy.`,
+      siteSettings,
+      club,
+      otherClubs,
+    });
+  } catch (err) {
+    return next(err);
   }
 });
 
@@ -165,6 +229,7 @@ router.get('/officials', async (req, res, next) => {
       : [];
     res.render('public/officials', {
       title: 'Leadership, PTA & SSG',
+      metaDescription: 'Government of Kerala leadership, General Education Department officials, PTA & MPTA committee, School Support Group (SSG), and SMC supporting GVHSS Koyilandy.',
       siteSettings,
       stateOfficials: allOfficials.filter((o) => o.category === 'state'),
       educationOfficials: allOfficials.filter((o) => o.category === 'education'),
@@ -185,6 +250,7 @@ router.get('/developers', async (req, res, next) => {
       : [];
     res.render('public/developers', {
       title: 'Developers — NSS Unit No. 713',
+      metaDescription: 'Credits for the GVHSS Koyilandy website and portal developed by the Technical Wing, NSS KMCT CEETM Vadakara (Unit No. 713), 2026-27.',
       siteSettings,
       developers,
     });
@@ -222,6 +288,7 @@ router.get('/facilities', async (req, res, next) => {
 
     res.render('public/facilities', {
       title: 'Campus Facilities & Gallery',
+      metaDescription: 'Explore GVHSS Koyilandy campus facilities: Main Gate, Library & Reading Room, Stage & Auditorium, Science & Computer Labs, Smart Classrooms, and Playground.',
       siteSettings,
       facilities,
       activeCategory,
@@ -245,6 +312,7 @@ router.get('/facilities/:id', async (req, res, next) => {
       return res.status(404).render('errors/404', {
         title: 'Facility Not Found',
         message: 'The requested campus facility could not be found.',
+        isPrivatePage: true,
       });
     }
 
@@ -284,6 +352,7 @@ router.get('/courses/:code', async (req, res, next) => {
       return res.status(404).render('errors/404', {
         title: 'Course Not Found',
         message: 'The requested wing or course page was not found.',
+        isPrivatePage: true,
       });
     }
 
@@ -315,6 +384,7 @@ router.get('/courses/:code', async (req, res, next) => {
 
     return res.render('public/course-detail', {
       title: `${course.title} (${course.code})`,
+      metaDescription: course.summary || `${course.title} (${course.code}) at GVHSS Koyilandy, Kozhikode, Kerala.`,
       siteSettings,
       course,
       allCourses: courses,
@@ -332,6 +402,7 @@ router.get('/events', async (req, res, next) => {
     const events = await Event.find({ isPublished: true }).sort({ dateTime: -1 }).lean();
     res.render('public/events', {
       title: 'Events & Announcements',
+      metaDescription: 'Latest school events, campus programmes, celebrations, achievements, and official notices from GVHSS Koyilandy, Kozhikode.',
       events,
     });
   } catch (err) {
@@ -345,6 +416,7 @@ router.get('/events/:id', async (req, res, next) => {
       return res.status(404).render('errors/404', {
         title: 'Event Not Found',
         message: 'The requested event does not exist.',
+        isPrivatePage: true,
       });
     }
     const event = await Event.findOne({ _id: req.params.id, isPublished: true }).lean();
@@ -352,10 +424,12 @@ router.get('/events/:id', async (req, res, next) => {
       return res.status(404).render('errors/404', {
         title: 'Event Not Found',
         message: 'This event could not be found or is not published yet.',
+        isPrivatePage: true,
       });
     }
     return res.render('public/event-detail', {
       title: event.title,
+      metaDescription: (event.description || `${event.title} at GVHSS Koyilandy.`).slice(0, 160),
       event,
     });
   } catch (err) {

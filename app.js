@@ -64,6 +64,13 @@ app.get('/healthz', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
+// Serve real multi-size ICO favicon for browsers & Google Search crawlers
+app.get('/favicon.ico', (req, res) => {
+  res.type('image/x-icon');
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.sendFile(path.join(__dirname, 'public', 'favicon.ico'));
+});
+
 // Session configuration
 const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/gvhss_koyilandy';
 const sessionConfig = {
@@ -93,6 +100,8 @@ app.use(flash());
 // Template globals
 app.use(async (req, res, next) => {
   res.locals.currentPath = req.path;
+  res.locals.currentUser = null;
+  res.locals.csrfToken = '';
   res.locals.flashSuccess = req.flash('success');
   res.locals.flashError = req.flash('error');
   res.locals.flashInfo = req.flash('info');
@@ -100,9 +109,14 @@ app.use(async (req, res, next) => {
   res.locals.constants = constants;
   res.locals.schoolName = 'GVHSS Koyilandy';
   res.locals.dashboardPath = '/';
-  const siteSettings = await getSiteSettings();
-  res.locals.siteSettings = siteSettings;
-  res.locals.schoolName = siteSettings.schoolName || 'GVHSS Koyilandy';
+  try {
+    const siteSettings = await getSiteSettings();
+    res.locals.siteSettings = siteSettings;
+    res.locals.schoolName = siteSettings.schoolName || 'GVHSS Koyilandy';
+  } catch (err) {
+    console.warn('[Globals] SiteSettings load failed:', err.message);
+    res.locals.siteSettings = {};
+  }
 
   const baseUrl = helpers.getBaseUrl(req);
   res.locals.baseUrl = baseUrl;

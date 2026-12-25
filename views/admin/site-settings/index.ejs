@@ -484,6 +484,10 @@
               <input type="text" name="code" required placeholder="e.g. NSS, NCC, SPC, SCI">
             </div>
             <div class="form-group">
+              <label>Unit Number (optional)</label>
+              <input type="text" name="unitNumber" placeholder="e.g. Unit No. 123 or 29(K) Bn">
+            </div>
+            <div class="form-group">
               <label>Category</label>
               <select name="category">
                 <option value="unit">Service / Uniformed Unit (NSS, NCC, SPC, JRC…)</option>
@@ -529,7 +533,13 @@
             <div style="display:flex; align-items:center; gap:0.75rem;">
               <img src="<%= c.image || '/images/club-placeholder.svg' %>" alt="" class="thumb">
               <div>
-                <h3 class="mb-0"><span class="badge <%= c.category === 'unit' ? 'badge-info' : 'badge-neutral' %>"><%= c.code %></span> <%= c.name %></h3>
+                <h3 class="mb-0">
+                  <span class="badge <%= c.category === 'unit' ? 'badge-info' : 'badge-neutral' %>"><%= c.code %></span>
+                  <% if (c.unitNumber) { %>
+                    <span class="unit-no-pill"><%= c.unitNumber %></span>
+                  <% } %>
+                  <%= c.name %>
+                </h3>
                 <span class="text-sm text-muted"><%= c.category === 'unit' ? 'Service / Uniformed Unit' : 'School Club' %></span>
               </div>
             </div>
@@ -545,6 +555,10 @@
                 <div class="form-group">
                   <label>Short Code</label>
                   <input type="text" name="code" value="<%= c.code %>" required>
+                </div>
+                <div class="form-group">
+                  <label>Unit Number (optional)</label>
+                  <input type="text" name="unitNumber" value="<%= c.unitNumber || '' %>" placeholder="e.g. Unit No. 123 or 29(K) Bn">
                 </div>
                 <div class="form-group">
                   <label>Category</label>
