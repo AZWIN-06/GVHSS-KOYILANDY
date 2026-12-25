@@ -113,8 +113,16 @@ function safeUnlinkPublicFile(publicPath) {
   if (!publicPath.startsWith('/uploads/')) return;
   const fullPath = path.join(__dirname, '..', 'public', publicPath);
   const uploadsRoot = path.join(__dirname, '..', 'public', 'uploads');
-  if (!fullPath.startsWith(uploadsRoot)) return;
-  fs.unlink(fullPath, () => {});
+  if (fullPath.startsWith(uploadsRoot)) {
+    fs.unlink(fullPath, () => {});
+  }
+  // Also remove persistent MongoDB-stored upload if present
+  try {
+    const UploadedFile = require('../models/UploadedFile');
+    UploadedFile.deleteOne({ key: publicPath }).catch(() => {});
+  } catch (err) {
+    // Ignore if DB model cannot be loaded
+  }
 }
 
 function escapeRegex(str) {

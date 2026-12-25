@@ -101,7 +101,7 @@
         <% _principals.forEach((p) => { %>
           <article class="card principal-card">
             <div class="principal-photo-wrap">
-              <img src="<%= p.photo || '/images/principal-hse.svg' %>" alt="<%= p.designation %>" class="principal-photo">
+              <img src="<%= p.photo || '/images/principal-hse.svg' %>" alt="<%= p.designation %>" class="principal-photo" data-fallback-src="/images/principal-hse.svg">
               <span class="principal-wing-badge"><%= p.wing %></span>
             </div>
             <div class="card-body">

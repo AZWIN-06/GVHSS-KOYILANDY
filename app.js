@@ -14,6 +14,7 @@ const { notFoundHandler, errorHandler } = require('./middleware/error');
 const helpers = require('./utils/helpers');
 const constants = require('./utils/constants');
 const { getSiteSettings } = require('./services/siteSettings.service');
+const UploadedFile = require('./models/UploadedFile');
 
 const indexRoutes = require('./routes/index.routes');
 const authRoutes = require('./routes/auth.routes');
@@ -66,6 +67,24 @@ app.get('/favicon.ico', (req, res) => {
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Serve persistent MongoDB-backed uploaded images when not present on disk
+app.get('/uploads/:subdir/:filename', async (req, res, next) => {
+  try {
+    const subdir = String(req.params.subdir || '').replace(/[^a-z0-9_-]/gi, '');
+    const filename = path.basename(String(req.params.filename || ''));
+    if (!subdir || !filename) return next();
+    const key = `/uploads/${subdir}/${filename}`;
+    const doc = await UploadedFile.findOne({ key }).select('contentType data').lean();
+    if (!doc || !doc.data) return next();
+    const buf = Buffer.isBuffer(doc.data) ? doc.data : Buffer.from(doc.data.buffer || doc.data);
+    res.type(doc.contentType || 'application/octet-stream');
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    return res.send(buf);
+  } catch (err) {
+    return next();
+  }
+});
 
 // Lightweight health check for cloud hosts (Render) — bypasses session/DB overhead
 app.get('/healthz', (req, res) => {

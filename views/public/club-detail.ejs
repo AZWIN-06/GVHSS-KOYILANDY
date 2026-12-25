@@ -19,7 +19,7 @@
 
 <div class="container container-narrow">
   <article class="card">
-    <img src="<%= club.image || '/images/club-placeholder.svg' %>" alt="<%= club.name %>" style="width:100%; max-height:460px; object-fit:contain; background:var(--navy-dark);">
+    <img src="<%= club.image || '/images/club-placeholder.svg' %>" alt="<%= club.name %>" style="width:100%; max-height:460px; object-fit:contain; background:var(--navy-dark);" data-fallback-src="/images/club-placeholder.svg">
     <div class="card-body">
       <div class="detail-grid mb-3">
         <div class="detail-item">
@@ -69,7 +69,7 @@
     <div class="grid grid-3">
       <% otherClubs.forEach((item) => { %>
         <a href="/clubs/<%= item._id %>" class="card event-card club-card-link" style="color:inherit;">
-          <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img" style="height:165px;">
+          <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img" style="height:165px;" data-fallback-src="/images/club-placeholder.svg">
           <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
             <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.35rem;">
               <span class="course-code" style="margin-bottom:0;"><%= item.code %></span>

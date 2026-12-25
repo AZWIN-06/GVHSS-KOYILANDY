@@ -32,7 +32,7 @@
         <div class="<%= sec.gridClass %>">
           <% featured.forEach((m) => { %>
             <article class="leadership-card">
-              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.name %>" class="leadership-img">
+              <img src="<%= m.photo || '/images/official-placeholder.svg' %>" alt="<%= m.name %>" class="leadership-img" data-fallback-src="/images/official-placeholder.svg">
               <div class="leadership-name"><%= m.name || 'Member' %></div>
               <div class="person-role-pill"><%= m.designation || 'Official' %></div>
               <% if (m.organization) { %>

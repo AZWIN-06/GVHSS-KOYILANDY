@@ -1,4 +1,30 @@
 (function () {
+  // CSP-safe graceful fallback for missing uploaded images (e.g. wiped ephemeral disk)
+  function applyImageFallback(img) {
+    if (!img || img.dataset.fallbackApplied === '1') return;
+    const fallback = img.getAttribute('data-fallback-src');
+    if (!fallback || img.getAttribute('src') === fallback) return;
+    img.dataset.fallbackApplied = '1';
+    img.src = fallback;
+  }
+
+  document.addEventListener(
+    'error',
+    (e) => {
+      const target = e.target;
+      if (target && target.tagName === 'IMG' && target.hasAttribute('data-fallback-src')) {
+        applyImageFallback(target);
+      }
+    },
+    true
+  );
+
+  document.querySelectorAll('img[data-fallback-src]').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) {
+      applyImageFallback(img);
+    }
+  });
+
   // Legacy mobile navbar toggle (faculty / student navbars)
   const navToggle = document.querySelector('[data-nav-toggle]');
   const navLinks = document.querySelector('[data-nav-links]');

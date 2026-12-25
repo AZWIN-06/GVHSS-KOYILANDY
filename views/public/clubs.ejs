@@ -19,7 +19,7 @@
         <% units.forEach((item) => { %>
           <% const _shortDesc = item.description || ''; %>
           <a href="/clubs/<%= item._id %>" class="card event-card club-card-link" style="color:inherit;">
-            <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img">
+            <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img" data-fallback-src="/images/club-placeholder.svg">
             <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
               <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.45rem;">
                 <span class="badge badge-info"><%= item.code %></span>
@@ -58,7 +58,7 @@
         <% clubs.forEach((item) => { %>
           <% const _shortDesc = item.description || ''; %>
           <a href="/clubs/<%= item._id %>" class="card event-card club-card-link" style="color:inherit;">
-            <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img">
+            <img src="<%= item.image || '/images/club-placeholder.svg' %>" alt="<%= item.name %>" class="event-card-img" data-fallback-src="/images/club-placeholder.svg">
             <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
               <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.45rem;">
                 <span class="course-code" style="margin-bottom:0;"><%= item.code %></span>

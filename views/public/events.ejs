@@ -11,7 +11,7 @@
       <% events.forEach((event) => { %>
         <article class="card event-card">
           <% if (event.image) { %>
-            <img src="<%= event.image %>" alt="<%= event.title %>" class="event-card-img">
+            <img src="<%= event.image %>" alt="<%= event.title %>" class="event-card-img" data-fallback-src="/images/school-campus.jpg">
           <% } else { %>
             <div class="event-card-placeholder">GVHSS Event</div>
           <% } %>

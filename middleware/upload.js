@@ -3,6 +3,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const multer = require('multer');
 const { MAX_UPLOAD_SIZE_BYTES, ALLOWED_IMAGE_MIMES } = require('../utils/constants');
+const UploadedFile = require('../models/UploadedFile');
 
 const MIME_TO_EXT = {
   'image/jpeg': '.jpg',
@@ -29,31 +30,29 @@ function createImageUploader(subdir) {
     return cb(null, true);
   };
 
-  if (isCloudinaryConfigured()) {
-    return multer({
-      storage: multer.memoryStorage(),
-      fileFilter,
-      limits: { fileSize: MAX_UPLOAD_SIZE_BYTES },
-    });
-  }
-
-  const destDir = path.join(__dirname, '..', 'public', 'uploads', subdir);
-  fs.mkdirSync(destDir, { recursive: true });
-
-  const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, destDir),
-    filename: (req, file, cb) => {
-      const ext = MIME_TO_EXT[file.mimetype] || path.extname(file.originalname).toLowerCase() || '.jpg';
-      const unique = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
-      cb(null, `${unique}${ext}`);
-    },
-  });
-
+  // Use memoryStorage so uploads can be persisted to Cloudinary (if configured)
+  // or directly to MongoDB (so uploads survive ephemeral container redeploys on Render).
   return multer({
-    storage,
+    storage: multer.memoryStorage(),
     fileFilter,
     limits: { fileSize: MAX_UPLOAD_SIZE_BYTES },
   });
+}
+
+async function saveBufferToMongo(file, subdir) {
+  const safeSubdir = String(subdir || 'site').replace(/[^a-z0-9_-]/gi, '') || 'site';
+  const ext = MIME_TO_EXT[file.mimetype] || path.extname(file.originalname || '').toLowerCase() || '.jpg';
+  const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext) ? ext : '.jpg';
+  const unique = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  const key = `/uploads/${safeSubdir}/${unique}${safeExt}`;
+  await UploadedFile.create({
+    key,
+    subdir: safeSubdir,
+    contentType: file.mimetype || 'image/jpeg',
+    size: file.buffer ? file.buffer.length : 0,
+    data: file.buffer,
+  });
+  return key;
 }
 
 async function uploadBufferToCloudinary(file, subdir) {
@@ -122,13 +121,15 @@ function handleUploadArray(uploader, fieldName, maxCount, redirectFallback) {
   };
 }
 
-// Run AFTER checkCsrf so rejected CSRF requests never upload files to Cloudinary
+// Run AFTER checkCsrf so rejected CSRF requests never upload files to Cloudinary or MongoDB
 function finalizeUpload(subdir, redirectFallback) {
   return async (req, res, next) => {
     if (!req.file) return next();
     try {
       if (isCloudinaryConfigured() && req.file.buffer) {
         req.file.publicUrl = await uploadBufferToCloudinary(req.file, subdir);
+      } else if (req.file.buffer) {
+        req.file.publicUrl = await saveBufferToMongo(req.file, subdir);
       } else if (req.file.filename) {
         req.file.publicUrl = `/uploads/${subdir}/${req.file.filename}`;
       }
@@ -142,7 +143,7 @@ function finalizeUpload(subdir, redirectFallback) {
   };
 }
 
-// Run AFTER checkCsrf so rejected CSRF requests never upload files to Cloudinary
+// Run AFTER checkCsrf so rejected CSRF requests never upload files to Cloudinary or MongoDB
 function finalizeUploadMultiple(subdir, redirectFallback) {
   return async (req, res, next) => {
     const files = Array.isArray(req.files) ? req.files : [];
@@ -151,6 +152,8 @@ function finalizeUploadMultiple(subdir, redirectFallback) {
       for (const file of files) {
         if (isCloudinaryConfigured() && file.buffer) {
           file.publicUrl = await uploadBufferToCloudinary(file, subdir);
+        } else if (file.buffer) {
+          file.publicUrl = await saveBufferToMongo(file, subdir);
         } else if (file.filename) {
           file.publicUrl = `/uploads/${subdir}/${file.filename}`;
         }
