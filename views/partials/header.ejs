@@ -57,6 +57,18 @@
   <meta name="twitter:image:alt" content="<%= _schoolTitle %> — Official Campus Image">
 <% } %>
 
+<% if (typeof currentPath !== 'undefined' && currentPath === '/') { %>
+  <script type="application/ld+json">
+    <%- JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: _schoolTitle,
+      alternateName: ['Government Vocational Higher Secondary School, Koyilandy', 'GVHSS Koyilandy', 'GVHSS'],
+      url: _base ? `${_base}/` : undefined,
+    }) %>
+  </script>
+<% } %>
+
 <% if (typeof currentPath !== 'undefined' && (currentPath === '/' || currentPath === '/about')) { %>
   <script type="application/ld+json">
     <%- JSON.stringify({

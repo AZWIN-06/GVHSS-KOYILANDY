@@ -28,9 +28,10 @@ if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
 
-// Security headers
+// Security headers (allow cross-origin loading of public favicons/OG images by search engines & previews)
 app.use(
   helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
@@ -57,18 +58,18 @@ app.set('layout', 'layouts/main');
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(express.json({ limit: '2mb' }));
 app.use(methodOverride('_method'));
+// Serve real multi-size ICO favicon with cache headers before express.static
+app.get('/favicon.ico', (req, res) => {
+  res.type('image/x-icon');
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.sendFile(path.join(__dirname, 'public', 'favicon.ico'));
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Lightweight health check for cloud hosts (Render) — bypasses session/DB overhead
 app.get('/healthz', (req, res) => {
   res.status(200).json({ status: 'ok' });
-});
-
-// Serve real multi-size ICO favicon for browsers & Google Search crawlers
-app.get('/favicon.ico', (req, res) => {
-  res.type('image/x-icon');
-  res.setHeader('Cache-Control', 'public, max-age=604800');
-  res.sendFile(path.join(__dirname, 'public', 'favicon.ico'));
 });
 
 // Session configuration
